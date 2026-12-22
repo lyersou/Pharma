@@ -22,6 +22,7 @@ The site's interface is in **French**. Code, file names and this documentation a
 8. [Database](#8-database)
 9. [UML diagrams](#9-uml-diagrams)
 10. [Screenshots](#10-screenshots)
+11. [Author](#11-author)
 
 ---
 
@@ -632,3 +633,9 @@ sequenceDiagram
 | **Admin: products** ![Products](docs/screenshots/admin-products.jpg) | **Admin: add / edit product** ![Add product](docs/screenshots/admin-add-product.jpg) |
 
 All screenshots are in [`docs/screenshots/`](docs/screenshots/).
+
+---
+
+## 11. Author
+
+**Ilyes Ouarem** – [@lyersou](https://github.com/lyersou)

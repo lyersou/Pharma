@@ -1,4 +1,4 @@
-<?php
+<?php /* Author: Ilyes Ouarem */
 
 
 if(!isset($_SESSION))

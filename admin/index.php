@@ -1,4 +1,4 @@
-<?php
+<?php /* Author: Ilyes Ouarem */
 include '../config.php';
 include "./includes/top.php";
 include "./includes/navbar.php";

@@ -1,4 +1,4 @@
-<?php
+<?php /* Author: Ilyes Ouarem */
 include 'config.php';
 
 $id = $_GET['id'];

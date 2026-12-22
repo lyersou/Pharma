@@ -1,4 +1,4 @@
-<?php include  '../config.php'; 
+<?php /* Author: Ilyes Ouarem */ include  '../config.php'; 
 
 $id=$_GET['id'];
 $pharmacie_activé	=$_GET['pharmacie_activé'];

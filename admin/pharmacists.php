@@ -1,4 +1,4 @@
-<?php include  '../config.php';
+<?php /* Author: Ilyes Ouarem */ include  '../config.php';
 if (!isset($_SESSION['id_admin'])) {
   header('Location: login.php');
   exit;

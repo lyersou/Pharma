@@ -1,4 +1,4 @@
-<?php
+<?php /* Author: Ilyes Ouarem */
 include 'config.php';
 $term = $_GET['term'];
 // Query the database
