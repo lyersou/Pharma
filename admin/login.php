@@ -1,4 +1,4 @@
- <?php /* Author: Ilyes Ouarem */
+<?php /* Author: Ilyes Ouarem */
 include  '../config.php';
 
 
@@ -11,15 +11,23 @@ if(!empty($_SESSION["id_admin"])){
  if (isset ($_POST["submit"])){
   $username = $_POST["username"];
   $password = $_POST["password"];
-  $sql = " SELECT * FROM `admin` WHERE username = '$username' ";
-  $result = mysqli_query($conn,$sql);
-  $row = mysqli_fetch_assoc($result);
-  if(mysqli_num_rows($result)> 0 ){
-    if($password == $row['password']){
+  $stmt = mysqli_prepare($conn, "SELECT * FROM `admin` WHERE username = ?");
+  mysqli_stmt_bind_param($stmt, "s", $username);
+  mysqli_stmt_execute($stmt);
+  $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+  if($row){
+    if(check_password($password, $row['password'], $needsRehash)){
+      if($needsRehash){
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $up = mysqli_prepare($conn, "UPDATE `admin` SET password = ? WHERE id_admin = ?");
+        mysqli_stmt_bind_param($up, "si", $hash, $row["id_admin"]);
+        mysqli_stmt_execute($up);
+      }
+      session_regenerate_id(true);
       $_SESSION["login"] = true;
       $_SESSION["id_admin"] = $row["id_admin"];
       header("Location:index.php");
-      
+      exit;
     }
     else{
       echo
@@ -42,7 +50,7 @@ if (isset($_GET['msgg'])){
 $msgg=$_GET['msgg'];
 echo'
 <div class="alert alert-success alert-dismissible fade show" role="alert">
-'.$msgg.'
+'.h($msgg).'
   <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
     <span aria-hidden="true">&times;</span>
   </button>

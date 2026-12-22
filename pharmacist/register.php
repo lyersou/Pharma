@@ -4,9 +4,6 @@ if(!empty($_SESSION["id"])){
   
 }
 if (isset($_POST["submit"])){
-  header("Location: login.php");
-
-  
   $username = $_POST['username'];
   $password = $_POST['password'];
   $confirmpassword = $_POST['cpassword'];
@@ -19,22 +16,21 @@ if (isset($_POST["submit"])){
   $long=$_POST['long'];
   $lati=$_POST['lati'];
 
-  $username = mysqli_real_escape_string($conn, $username);
-  $nom = mysqli_real_escape_string($conn, $nom);
-  $prenom = mysqli_real_escape_string($conn, $prenom);
-  $address = mysqli_real_escape_string($conn, $address);
-  $nomph = mysqli_real_escape_string($conn, $nomph);
-  
-  $duplicate = mysqli_query($conn, " SELECT * FROM `pharmacien` WHERE `username` = '$username' ");
-  if(mysqli_num_rows($duplicate)>0){
-    echo "<script> alert('nom d'utilisateur ou e-mail a déjà pris'); </script>";
+  $dupStmt = mysqli_prepare($conn, "SELECT id FROM `pharmacien` WHERE `username` = ?");
+  mysqli_stmt_bind_param($dupStmt, "s", $username);
+  mysqli_stmt_execute($dupStmt);
+  mysqli_stmt_store_result($dupStmt);
+  if(mysqli_stmt_num_rows($dupStmt)>0){
+    echo "<script> alert('Nom d\'utilisateur ou e-mail a déjà pris'); </script>";
   }
     else{
-      if($password == $confirmpassword){
-        $query = "INSERT INTO `pharmacien`(username,password,nom,prenom,adresse,email,num_tel,nom_pharmacie,longitude,latitude,pharmacie_activé,état) VALUES('$username','$password','$nom','$prenom','$address','$email','$num_tele','$nomph','$long','$lati','1','en attente')";
-        mysqli_query($conn, $query);
-        echo "<script> alert('Inscription réussi'); </script>";
+      if($password === $confirmpassword){
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $stmt = mysqli_prepare($conn, "INSERT INTO `pharmacien`(username,password,nom,prenom,adresse,email,num_tel,nom_pharmacie,longitude,latitude,pharmacie_activé,état) VALUES(?,?,?,?,?,?,?,?,?,?,'1','en attente')");
+        mysqli_stmt_bind_param($stmt, "ssssssssss", $username, $hash, $nom, $prenom, $address, $email, $num_tele, $nomph, $long, $lati);
+        mysqli_stmt_execute($stmt);
         header("Location: login.php");
+        exit;
       }
       else{
         echo "<script> alert('Le mot de passe ne correspond pas'); </script>";

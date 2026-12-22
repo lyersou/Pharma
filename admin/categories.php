@@ -49,8 +49,8 @@ if (!isset($_SESSION['id_admin'])) {
                    foreach ($rows as $row){
                     echo ' <tr> ';
                     
-                    echo ' <td>' . $row["id_cat"].' </td>';
-                    echo ' <td>' . $row["nom_cat"].' </td> ';
+                    echo ' <td>' . h($row["id_cat"]).' </td>';
+                    echo ' <td>' . h($row["nom_cat"]).' </td> ';
                     echo '</tr>';
                    
                 

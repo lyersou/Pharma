@@ -6,7 +6,7 @@ $itemsPerPage = 9;
 
 // Determine the current page
 if (isset($_GET['page'])) {
-  $currentPage = $_GET['page'];
+  $currentPage = max(1, (int) $_GET["page"]);
 } else {
   $currentPage = 1;
 }
@@ -140,7 +140,7 @@ $result = mysqli_query($conn, $sql);
                   // Display the product information on the webpage
                   echo '<div class="card shadow" style="width: 18rem;">';
                   echo '<div class="card-body" >';
-                  echo '<h2 style="height:60px; font-size:24px; font-weight: bold;">' . $nomph . '</h2>';
+                  echo '<h2 style="height:60px; font-size:24px; font-weight: bold;">' . h($nomph) . '</h2>';
                   echo '<h2 style="height:60px; font-size:20px ">' . $num . '</h2>';
                   echo '<a href="pharmacy.php?id='. $id_phar .'" class="btn btn-outline-dark">Détails</a>';
                   echo '</div>';

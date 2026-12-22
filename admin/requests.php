@@ -42,7 +42,7 @@ if (isset($_GET['msg'])){
   $msg=$_GET['msg'];
   echo'
   <div class="alert alert-danger alert-dismissible fade show" role="alert">
-  '.$msg.'
+  '.h($msg).'
     <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
       <span aria-hidden="true">&times;</span>
     </button>
@@ -90,19 +90,19 @@ if (isset($_GET['msg'])){
                           
                           <tbody>
                             <tr> 
-                              <td><?php echo $row['nom']; ?></td>
-                              <td><?php echo $row['prenom']; ?></td>
-                              <td><?php echo $row['adresse']; ?></td>
-                              <td><?php echo $row['email']; ?></td>
-                              <td><?php echo $row['num_tel']; ?></td>
-                              <td><?php echo $row['nom_pharmacie']; ?></td>
-                              <td><?php echo $row['longitude']; ?></td>
-                              <td><?php echo $row['latitude']; ?></td>
-                              <td><?php echo $row['état']; ?></td>
+                              <td><?php echo h($row['nom']); ?></td>
+                              <td><?php echo h($row['prenom']); ?></td>
+                              <td><?php echo h($row['adresse']); ?></td>
+                              <td><?php echo h($row['email']); ?></td>
+                              <td><?php echo h($row['num_tel']); ?></td>
+                              <td><?php echo h($row['nom_pharmacie']); ?></td>
+                              <td><?php echo h($row['longitude']); ?></td>
+                              <td><?php echo h($row['latitude']); ?></td>
+                              <td><?php echo h($row['état']); ?></td>
 
                               <td>
                                 <form action="" method="POST">
-                                  <input type="hidden" name="id" value="<?php echo $row['id']; ?>"/>
+                                  <input type="hidden" name="id" value="<?php echo h($row['id']); ?>"/>
                                   <input type="submit" name="valide" value="Accepter"class="btn btn-success btn-sm"> &nbsp;&nbsp; 
                                   <input type="submit" name="supprimer" value="Supprimer" class="btn btn-danger btn-sm">
                                 </form>                

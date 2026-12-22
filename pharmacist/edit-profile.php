@@ -3,10 +3,13 @@ include '../config.php';
 
 if (!empty($_SESSION["id"])) {
   $id = $_SESSION["id"];
-  $result = mysqli_query($conn, "SELECT * FROM `pharmacien` WHERE id = $id");
-  $row = mysqli_fetch_assoc($result);
+  $stmt = mysqli_prepare($conn, "SELECT * FROM `pharmacien` WHERE id = ?");
+  mysqli_stmt_bind_param($stmt, "i", $id);
+  mysqli_stmt_execute($stmt);
+  $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 } else {
   header("Location: ../index.php");
+  exit;
 }
 
 $username = $row['username'];
@@ -20,27 +23,38 @@ $long = $row['longitude'];
 $lati = $row['latitude'];
 
 if (isset($_POST["submit"])) {
-  $username = $_POST['username'];
-  $password = $_POST['password'];
-  $confirmpassword = $_POST['cpassword'];
-  $nom = $_POST['nom'];
-  $prenom = $_POST['prenom'];
-  $address = $_POST['adresse'];
-  $email = $_POST['email'];
-  $num_tele = $_POST['num_tel'];
-  $nomph = $_POST['nomph'];
-  $long = $_POST['long'];
-  $lati = $_POST['lati'];
+  // A field left empty keeps its current value
+  $keep = function ($field, $current) {
+    $value = isset($_POST[$field]) ? trim($_POST[$field]) : '';
+    return $value === '' ? $current : $value;
+  };
+  $username = $keep('username', $username);
+  $password = isset($_POST['password']) ? $_POST['password'] : '';
+  $confirmpassword = isset($_POST['cpassword']) ? $_POST['cpassword'] : '';
+  $nom = $keep('nom', $nom);
+  $prenom = $keep('prenom', $prenom);
+  $address = $keep('adresse', $address);
+  $email = $keep('email', $email);
+  $num_tele = $keep('num_tel', $num_tele);
+  $nomph = $keep('nomph', $nomph);
+  $long = $keep('long', $long);
+  $lati = $keep('lati', $lati);
 
-  $duplicate = mysqli_query($conn, "SELECT * FROM `pharmacien` WHERE `username` = '$username' AND `id` != '$id'");
-  if (mysqli_num_rows($duplicate) > 0) {
-    echo "<script> alert('Nom d'utilisateur est déjà pris'); </script>";
+  $dupStmt = mysqli_prepare($conn, "SELECT id FROM `pharmacien` WHERE `username` = ? AND `id` != ?");
+  mysqli_stmt_bind_param($dupStmt, "si", $username, $id);
+  mysqli_stmt_execute($dupStmt);
+  mysqli_stmt_store_result($dupStmt);
+  if (mysqli_stmt_num_rows($dupStmt) > 0) {
+    echo "<script> alert('Nom d\'utilisateur est déjà pris'); </script>";
   } else {
-    if ($password == $confirmpassword) {
-      $query = "UPDATE `pharmacien` SET username='$username', password='$password', nom='$nom', prenom='$prenom', adresse='$address', email='$email', num_tel='$num_tele', nom_pharmacie='$nomph', longitude='$long', latitude='$lati' WHERE id='$id'";
-      mysqli_query($conn, $query);
-      header("Location: dashboard.php?id=$id");
-      echo "<script> alert('Modification réussie'); </script>";
+    if ($password === $confirmpassword) {
+      // An empty password keeps the current one
+      $hash = $password === '' ? $row['password'] : password_hash($password, PASSWORD_DEFAULT);
+      $stmt = mysqli_prepare($conn, "UPDATE `pharmacien` SET username=?, password=?, nom=?, prenom=?, adresse=?, email=?, num_tel=?, nom_pharmacie=?, longitude=?, latitude=? WHERE id=?");
+      mysqli_stmt_bind_param($stmt, "ssssssssssi", $username, $hash, $nom, $prenom, $address, $email, $num_tele, $nomph, $long, $lati, $id);
+      mysqli_stmt_execute($stmt);
+      header("Location: dashboard.php");
+      exit;
     } else {
       echo "<script> alert('Le mot de passe ne correspond pas'); </script>";
     }
@@ -89,7 +103,7 @@ if (isset($_POST["submit"])) {
             </nav>
           </div>
                     <div class="icons">
-                        <a href="#" class="dropdown-toggle " data-toggle="dropdown"><?php echo strtoupper("$nom $prenom "); ?></a>
+                        <a href="#" class="dropdown-toggle " data-toggle="dropdown"><?php echo h(strtoupper("$nom $prenom ")); ?></a>
                         <ul class="dropdown-menu">
                             <ul class="dropdown">
                                 <li><a href="edit-profile.php?id=<?php echo "$id"; ?>" >Modifier votre compte</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</li>
@@ -127,7 +141,7 @@ if (isset($_POST["submit"])) {
                 <div class="form-group row">
                   <div class="col-md-12">
                     <label for="c_fname" class="text-black"style="margin-left:11%;width:800px;">Nom utilisateur</label>
-                    <input name ="username" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo $username;?>">
+                    <input name ="username" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo h($username);?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Mot de passe</label>
@@ -135,39 +149,39 @@ if (isset($_POST["submit"])) {
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Confirmer mot de passe</label>
-                    <input name="cpassword" type="password" class="form-control"style="margin-left:11%;width:800px;" required  >
+                    <input name="cpassword" type="password" class="form-control"style="margin-left:11%;width:800px;">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Nom</label>
-                    <input name="nom" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo $nom;?>">
+                    <input name="nom" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo h($nom);?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Prénom</label>
-                    <input name="prenom" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo $prenom;?>">
+                    <input name="prenom" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo h($prenom);?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Adresse</label>
-                    <input name="adresse" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo $address;?>">
+                    <input name="adresse" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo h($address);?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Email</label>
-                    <input name="email" type="email" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo $email;?>">
+                    <input name="email" type="email" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo h($email);?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Num de téléphonne</label>
-                    <input name="num_tel" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo $num_tele;?>">
+                    <input name="num_tel" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo h($num_tele);?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Nom de votre pharmacie</label>
-                    <input name="nomph" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo $nomph;?>">
+                    <input name="nomph" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo h($nomph);?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Longitude de votre pharmacie</label>
-                    <input name="long" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo $long;?>">
+                    <input name="long" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo h($long);?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Latitude de votre pharmacie</label>
-                    <input name="lati" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo $lati;?>">
+                    <input name="lati" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo h($lati);?>">
                   </div>
                 </div>
               </div>

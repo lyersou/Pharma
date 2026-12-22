@@ -4,7 +4,7 @@ include 'config.php';
 
 
 
-$id = $_GET['id_prod'];
+$id = isset($_GET["id_prod"]) ? (int) $_GET["id_prod"] : 0;
 
 
 
@@ -15,6 +15,10 @@ $id = $_GET['id_prod'];
 $sql = "SELECT * FROM produit WHERE id_prod = $id";
 $result = mysqli_query($conn, $sql);
 $produit = mysqli_fetch_assoc($result);
+if (!$produit) {
+  header("Location: products.php");
+  exit;
+}
 
 $img = $produit['img'];
 $base64_image= base64_encode($img);
@@ -94,7 +98,7 @@ $base64_image= base64_encode($img);
       <div class="container">
         <div class="row">
           <div class="col-md-12 mb-0"><a href="index.php">Accueil</a> <span class="mx-2 mb-0">/</span> <a
-              href="products.php">Shop</a> <span class="mx-2 mb-0">/</span> <u class="text-black"><?php echo $produit['nom_prod']; ?></u></div>
+              href="products.php">Shop</a> <span class="mx-2 mb-0">/</span> <u class="text-black"><?php echo h($produit['nom_prod']); ?></u></div>
         </div>
       </div>
     </div>
@@ -104,13 +108,13 @@ $base64_image= base64_encode($img);
         <div class="row">
           <div class="col-md-5 mr-auto">
             <div class="border text-center">
-            <?php echo '<img src="assets/images/' . $produit["img"].'" alt="Image" class="img-fluid p-5">'; ?>
+            <?php echo '<img src="assets/images/' . h($produit["img"]).'" alt="Image" class="img-fluid p-5">'; ?>
             </div>
           </div>
           <div class="col-md-6">
-            <h2 class="text-black"><?php echo $produit['nom_prod']; ?></h2>
+            <h2 class="text-black"><?php echo h($produit['nom_prod']); ?></h2>
       
-            <p><strong class="background-color h4"><?php echo $produit['prix_prod']; ?> DZ</strong></p>
+            <p><strong class="background-color h4"><?php echo h($produit['prix_prod']); ?> DZ</strong></p>
             
             
             <p><a href="nearby-pharmacies.php?id_prod=<?php echo $id; ?>" class="buy-now btn btn-sm height-auto px-4 py-3 btn-primary">Trouver à proximité</a></p>
@@ -126,7 +130,7 @@ $base64_image= base64_encode($img);
                     </thead>
                     <tbody>
                       <tr>
-                        <td><?php echo $produit['description_prod']; ?></td>
+                        <td><?php echo h($produit['description_prod']); ?></td>
                       </tr>
                     </tbody>
                   </table>

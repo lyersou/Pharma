@@ -172,12 +172,12 @@ if (isset($_POST['submit'])) {
         
                   echo '<div class="card shadow" style="width: 18rem;">';
                     
-                  echo '   <a > <img src="assets/images/' . $row["img"].'" alt="Image" width="286" height="250"></a>';
+                  echo '   <a > <img src="assets/images/' . h($row["img"]).'" alt="Image" width="286" height="250"></a>';
                   echo '<div class="card-body" >';
-                  echo '<h2 style="font-weight: bold;">' . $row["nom_prod"] . '</h2>';
-                  echo '<p style="height:20px">Type: ' .$row["type_prod"].'</p>';
-                  echo '<p>Prix: ' . $row["prix_prod"] . ' DZ</p>';
-                  echo '<a href="product.php?id_prod='. $row["id_prod"] .'" class="btn btn-outline-dark">Détails</a>';
+                  echo '<h2 style="font-weight: bold;">' . h($row["nom_prod"]) . '</h2>';
+                  echo '<p style="height:20px">Type: ' .h($row["type_prod"]).'</p>';
+                  echo '<p>Prix: ' . h($row["prix_prod"]) . ' DZ</p>';
+                  echo '<a href="product.php?id_prod='. h($row["id_prod"]) .'" class="btn btn-outline-dark">Détails</a>';
                   echo '</div>';
                   echo '</div>';
 
@@ -231,7 +231,7 @@ if (isset($_POST['submit'])) {
                   // Display the product information on the webpage
                   echo '<div class="card shadow" style="width: 18rem;">';
                   echo '<div class="card-body" >';
-                  echo '<h2 style="height:60px; font-size:24px; font-weight: bold;">' . $nomph . '</h2>';
+                  echo '<h2 style="height:60px; font-size:24px; font-weight: bold;">' . h($nomph) . '</h2>';
                   echo '<h2 style="height:60px; font-size:20px ">' . $num . '</h2>';
                   echo '<a href="pharmacy.php?id='. $id_phar .'" class="btn btn-outline-dark">Détails</a>';
                   echo '</div>';
@@ -284,7 +284,10 @@ if (isset($_POST['submit'])) {
       $nom = $row['nom_pharmacie'];
       $lat = $row['latitude'];
       $lon = $row['longitude'];
-      echo "var marker$id_phar = L.marker([$lon, $lat]).addTo(map); marker$id_phar.bindPopup('<a href=\"pharmacy.php?id=$id_phar\">$nom</a>').on('click', function() {
+      $id_phar = (int) $id_phar;
+      $coords = json_encode([(float) $lon, (float) $lat]);
+      $popup = json_encode('<a href="pharmacy.php?id=' . $id_phar . '">' . h($nom) . '</a>', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+      echo "var marker$id_phar = L.marker($coords).addTo(map); marker$id_phar.bindPopup($popup).on('click', function() {
         window.location.href = 'pharmacy.php?id=$id_phar';
       }).openPopup();";
   }

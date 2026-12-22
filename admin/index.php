@@ -10,15 +10,20 @@ if (!isset($_SESSION['id_admin'])) {
 }
 
 if (isset($_POST["Modifier"])) {
-    $id = $_POST["id_admin"];
+    $id = (int) $_POST["id_admin"];
     $nom = $_POST['nom'];
     $pass = $_POST['password'];
 
-    $nom = mysqli_real_escape_string($conn, $nom);
-
-    $select = "UPDATE `admin` SET `username`='$nom',`password`='$pass' WHERE id_admin = '$id' ";
-
-    $resuLt = mysqli_query($conn, $select);
+    if ($pass === '') {
+        // An empty password keeps the current one
+        $stmt = mysqli_prepare($conn, "UPDATE `admin` SET `username` = ? WHERE id_admin = ?");
+        mysqli_stmt_bind_param($stmt, "si", $nom, $id);
+    } else {
+        $hash = password_hash($pass, PASSWORD_DEFAULT);
+        $stmt = mysqli_prepare($conn, "UPDATE `admin` SET `username` = ?, `password` = ? WHERE id_admin = ?");
+        mysqli_stmt_bind_param($stmt, "ssi", $nom, $hash, $id);
+    }
+    mysqli_stmt_execute($stmt);
     header("Location:index.php?msg=Modification Terminée");
     exit;
 }
@@ -31,7 +36,7 @@ if (isset($_POST["Modifier"])) {
 
         <?php if (isset($_GET['msg'])) : ?>
             <div class="alert alert-primary alert-dismissible fade show" role="alert">
-                <?php echo $_GET['msg']; ?>
+                <?php echo h($_GET['msg']); ?>
                 <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -45,7 +50,6 @@ if (isset($_POST["Modifier"])) {
                     <tr>
                         <th>Id</th>
                         <th>Nom utilisateur</th>
-                        <th>Mot de passe</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -58,8 +62,7 @@ if (isset($_POST["Modifier"])) {
                     foreach ($rows as $row) {
                         echo '<tr>';
                         echo '<td>' . $row["id_admin"] . '</td>';
-                        echo '<td>' . $row["username"] . '</td>';
-                        echo '<td>' . $row["password"] . '</td>';
+                        echo '<td>' . h($row["username"]) . '</td>';
                         echo '<td>
                               <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#modifier' . $row['id_admin'] . '">
                                   Modifier
@@ -88,13 +91,13 @@ if (isset($_POST["Modifier"])) {
                                 <div class="col-12">
                                     <div class="form-group">
                                         <label>Nom</label>
-                                        <input type="text" name="nom" class="form-control" placeholder="Enter Nom" value="<?php echo $row['username']; ?>">
+                                        <input type="text" name="nom" class="form-control" placeholder="Enter Nom" value="<?php echo h($row['username']); ?>">
                                     </div>
                                 </div>
                                 <div class="col-12">
                                     <div class="form-group">
                                         <label>Password</label>
-                                        <input type="text" name="password" class="form-control" placeholder="Enter Password" value="<?php echo $row['password']; ?>">
+                                        <input type="password" name="password" class="form-control" placeholder="Laisser vide pour ne pas changer">
                                     </div>
                                 </div>
                             </div>

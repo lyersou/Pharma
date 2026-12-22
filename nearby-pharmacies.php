@@ -5,11 +5,15 @@ include 'config.php';
 $query = "SELECT * FROM pharmacien WHERE état = 'validé' AND pharmacie_activé = '1'";
 $result = mysqli_query($conn, $query);
 
-$id_prod = $_GET['id_prod']; // Retrieve the id_prod from the previous page
+$id_prod = isset($_GET["id_prod"]) ? (int) $_GET["id_prod"] : 0; // Retrieve the id_prod from the previous page
 
 $sql = "SELECT * FROM produit WHERE id_prod = $id_prod";
 $results = mysqli_query($conn, $sql);
 $rows = mysqli_fetch_assoc($results);
+if (!$rows) {
+  header("Location: products.php");
+  exit;
+}
 
 
 ?>
@@ -103,7 +107,7 @@ $rows = mysqli_fetch_assoc($results);
       <div class="container">
         <div class="row">
           <div class="col-md-12 mb-0">
-            <h3 class="text-black">Votre résultat pour " <?php echo $rows['nom_prod']; ?> "</h3>
+            <h3 class="text-black">Votre résultat pour " <?php echo h($rows['nom_prod']); ?> "</h3>
           </div>
         </div>
       </div>
@@ -142,7 +146,10 @@ while ($row = mysqli_fetch_assoc($result)) {
   $hasProduct = mysqli_num_rows($productResult) > 0;
 
   if ($hasProduct) {
-    echo "var marker$id_phar = L.marker([$lon, $lat]).addTo(map); marker$id_phar.bindPopup('<a href=\"pharmacy.php?id=$id_phar\">$nom</a>').on('click', function() { window.location.href = 'pharmacy.php?id=$id_phar'; }).openPopup();";
+    $id_phar = (int) $id_phar;
+    $coords = json_encode([(float) $lon, (float) $lat]);
+    $popup = json_encode('<a href="pharmacy.php?id=' . $id_phar . '">' . h($nom) . '</a>', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+    echo "var marker$id_phar = L.marker($coords).addTo(map); marker$id_phar.bindPopup($popup).on('click', function() { window.location.href = 'pharmacy.php?id=$id_phar'; }).openPopup();";
   }
 }
 ?>

@@ -1,10 +1,14 @@
 <?php /* Author: Ilyes Ouarem */
 include 'config.php';
 
-$id = $_GET['id'];
+$id = isset($_GET["id"]) ? (int) $_GET["id"] : 0;
 $sql = "SELECT * FROM pharmacien WHERE id = $id";
 $result = mysqli_query($conn, $sql);
 $phar = mysqli_fetch_assoc($result);
+if (!$phar) {
+  header("Location: pharmacies.php");
+  exit;
+}
 
 $nom = $phar['nom_pharmacie'];
 $lat = $phar['latitude'];
@@ -100,7 +104,7 @@ $lon = $phar['longitude'];
     <div class="bg-light py-3">
       <div class="container">
         <div class="row">
-          <div class="col-md-12 mb-0"><a href="index.php">Accueil</a> / <u class="text-black"><?php echo $phar['nom_pharmacie']; ?></u></div>
+          <div class="col-md-12 mb-0"><a href="index.php">Accueil</a> / <u class="text-black"><?php echo h($phar['nom_pharmacie']); ?></u></div>
         </div>
       </div>
     </div>
@@ -108,7 +112,7 @@ $lon = $phar['longitude'];
       <div class="container">
         <div class="row">
           <div class="col-md-6">
-            <h2 class="text-black" style="font-size:35px; text-decoration: underline; "><?php echo $phar['nom_pharmacie']; ?></h2>
+            <h2 class="text-black" style="font-size:35px; text-decoration: underline; "><?php echo h($phar['nom_pharmacie']); ?></h2>
               <div class="mt-5">
                 <section class="section" >
                   <div class="tab-content" id="pills-tabContent">
@@ -119,13 +123,13 @@ $lon = $phar['longitude'];
                         </thead>
                         <tbody>
                           <tr>
-                            <td><b>Adresse :</b>  <?php echo $phar['adresse']; ?></td>
+                            <td><b>Adresse :</b>  <?php echo h($phar['adresse']); ?></td>
                           </tr>
                           <tr>
-                            <td><b>Email :</b>  <?php echo $phar['email']; ?></td>
+                            <td><b>Email :</b>  <?php echo h($phar['email']); ?></td>
                           </tr>
                           <tr>
-                            <td><b>Numero du téléphone :</b>  <?php echo $phar['num_tel']; ?></td>
+                            <td><b>Numero du téléphone :</b>  <?php echo h($phar['num_tel']); ?></td>
                           </tr>
                         </tbody>
                       </table>
@@ -151,7 +155,10 @@ $lon = $phar['longitude'];
                                 $nom = $row['nom_pharmacie'];
                                 $lat = $row['latitude'];
                                 $lon = $row['longitude'];
-                                echo "var marker$id_phar = L.marker([$lon, $lat]).addTo(map); marker$id_phar.bindPopup('<a>$nom</a>');";
+                                $id_phar = (int) $id_phar;
+                                $coords = json_encode([(float) $lon, (float) $lat]);
+                                $popup = json_encode('<a>' . h($nom) . '</a>', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+                                echo "var marker$id_phar = L.marker($coords).addTo(map); marker$id_phar.bindPopup($popup);";
                               }
                           ?>
                       </script>

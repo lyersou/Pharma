@@ -18,7 +18,7 @@ if (isset($_GET['msgg'])){
 $msgg=$_GET['msgg'];
 echo'
 <div class="alert alert-success alert-dismissible fade show" role="alert">
-'.$msgg.'
+'.h($msgg).'
   <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
     <span aria-hidden="true">&times;</span>
   </button>
@@ -64,23 +64,23 @@ echo'
           <tbody>
             <tr>
               
-              <td><?php echo $row['nom']; ?></td>
-              <td><?php echo $row['prenom']; ?></td>
-              <td><?php echo $row['email']; ?></td>
-              <td><?php echo $row['num_tel']; ?></td>
-              <td><?php echo $row['adresse']; ?></td>
-              <td><?php echo $row['nom_pharmacie']; ?></td>
-              <td><?php echo $row['longitude']; ?></td>
-              <td><?php echo $row['latitude']; ?></td>
-              <td><?php echo $row['état']; ?></td>
+              <td><?php echo h($row['nom']); ?></td>
+              <td><?php echo h($row['prenom']); ?></td>
+              <td><?php echo h($row['email']); ?></td>
+              <td><?php echo h($row['num_tel']); ?></td>
+              <td><?php echo h($row['adresse']); ?></td>
+              <td><?php echo h($row['nom_pharmacie']); ?></td>
+              <td><?php echo h($row['longitude']); ?></td>
+              <td><?php echo h($row['latitude']); ?></td>
+              <td><?php echo h($row['état']); ?></td>
               
               <td>
 
               <?php 
               if($row['pharmacie_activé']==1){
-                echo'<p> <a href="toggle-pharmacist.php?id='.$row['id'].'&pharmacie_activé=0" class="btn btn-success btn-sm" style="width: 82px;">Activer </a></p>';
+                echo'<p> <a href="toggle-pharmacist.php?id='.h($row['id']).'&pharmacie_activé=0" class="btn btn-success btn-sm" style="width: 82px;">Activer </a></p>';
               }else{
-                echo'<p> <a href="toggle-pharmacist.php?id='.$row['id'].'&pharmacie_activé=1" class="btn btn-danger btn-sm" style="width: 82px;">Désctiver </a></p>';
+                echo'<p> <a href="toggle-pharmacist.php?id='.h($row['id']).'&pharmacie_activé=1" class="btn btn-danger btn-sm" style="width: 82px;">Désctiver </a></p>';
               }
               ?>
 

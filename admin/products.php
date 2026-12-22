@@ -43,7 +43,7 @@ if (isset($_POST['Ajouter'])) {
       $ms = $_GET['ms'];
       echo '
 <div class="alert alert-success alert-dismissible fade show" role="alert">
-' . $ms . '
+'.h($ms).'
   <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
     <span aria-hidden="true">&times;</span>
   </button>
@@ -58,7 +58,7 @@ if (isset($_POST['Ajouter'])) {
       $m = $_GET['m'];
       echo '
 <div class="alert alert-warning alert-dismissible fade show" role="alert">
-' . $m . '
+'.h($m).'
   <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
     <span aria-hidden="true">&times;</span>
   </button>
@@ -74,7 +74,7 @@ if (isset($_GET['msg'])){
   $msg=$_GET['msg'];
   echo'
   <div class="alert alert-danger alert-dismissible fade show" role="alert">
-  '.$msg.'
+  '.h($msg).'
     <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
       <span aria-hidden="true">&times;</span>
     </button>
@@ -91,7 +91,7 @@ if (isset($_GET['msg'])){
       $pd = $_GET['pd'];
       echo '
 <div class="alert alert-primary alert-dismissible fade show" role="alert">
-' . $pd . '
+'.h($pd).'
   <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
     <span aria-hidden="true">&times;</span>
   </button>
@@ -135,15 +135,15 @@ if (isset($_GET['msg'])){
         ?>
           <tbody>
             <tr>
-              <td><?php echo $row['nom_prod']; ?></td>
-              <td><?php echo '<img src="../assets/images/' . $row["img"] . '" alt="Image" width="170" height="150">' ?></td>
-              <td><?php echo $row['prix_prod']; ?>DZ</td>
-              <td><?php echo $row['description_prod']; ?></td>
-              <td><?php echo $row['nom_cat']; ?></td>
-              <td><?php echo $row['type_prod']; ?></td>
+              <td><?php echo h($row['nom_prod']); ?></td>
+              <td><?php echo '<img src="../assets/images/' . h($row["img"]) . '" alt="Image" width="170" height="150">' ?></td>
+              <td><?php echo h($row['prix_prod']); ?>DZ</td>
+              <td><?php echo h($row['description_prod']); ?></td>
+              <td><?php echo h($row['nom_cat']); ?></td>
+              <td><?php echo h($row['type_prod']); ?></td>
               <td>
                 <button class="btn btn-primary btn-sm" style="width: 82px;">
-                <a href="edit-product.php?modifier=<?php echo $row['id_prod']; ?>" class="text-light" >Modifier</a>
+                <a href="edit-product.php?modifier=<?php echo h($row['id_prod']); ?>" class="text-light" >Modifier</a>
 
                 </button>
               
@@ -151,9 +151,9 @@ if (isset($_GET['msg'])){
                 <?php
 
                 if ($row['produit_activé'] == 1) {
-                  echo '<p> <a href="toggle-product.php?id=' . $row['id_prod'] . '&produit_activé=0" class="btn btn-success btn-sm" style="width: 82px;">Activer </a></p>';
+                  echo '<p> <a href="toggle-product.php?id=' . h($row['id_prod']) . '&produit_activé=0" class="btn btn-success btn-sm" style="width: 82px;">Activer </a></p>';
                 } else {
-                  echo '<p> <a href="toggle-product.php?id=' . $row['id_prod'] . '&produit_activé=1" class="btn btn-danger btn-sm ">Désactiver </a></p>';
+                  echo '<p> <a href="toggle-product.php?id=' . h($row['id_prod']) . '&produit_activé=1" class="btn btn-danger btn-sm ">Désactiver </a></p>';
                 }
 
                 ?>
@@ -196,7 +196,7 @@ if (isset($_GET['msg'])){
                   $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
                   mysqli_free_result($result);
                   foreach ($rows as $row) {
-                    echo '<option value="' . $row["id_cat"] . '">' . $row["nom_cat"] . '</option>';
+                    echo '<option value="' . h($row["id_cat"]) . '">' . h($row["nom_cat"]) . '</option>';
                   }
                   ?>
                 </select>

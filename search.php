@@ -96,7 +96,7 @@ $term = $_GET['term'];
     <div class="site-section">
       <div class="container">
         <div>
-          <h3><b>Voici le résultat pour "<?php echo $term ; ?>" </b></h3>
+          <h3><b>Voici le résultat pour "<?php echo h($term) ; ?>" </b></h3>
         </div>
     
         <div class="row">
@@ -124,12 +124,12 @@ $term = $_GET['term'];
           
                   echo '<div class="card shadow" style="width: 18rem;">';
                     
-                 echo '   <a > <img src="assets/images/' . $row["img"].'" alt="Image" width="286" height="250"></a>';
+                 echo '   <a > <img src="assets/images/' . h($row["img"]).'" alt="Image" width="286" height="250"></a>';
                  echo '<div class="card-body" >';
-                 echo '<h2 style="font-weight: bold;">' . $row["nom_prod"] . '</h2>';
-                 echo '<p style="height:20px">Type: ' .$row["type_prod"].'</p>';
-                 echo '<p>Prix: ' . $row["prix_prod"] . ' DZ</p>';
-                 echo '<a href="product.php?id_prod='. $row["id_prod"] .'" class="btn btn-outline-dark">Détails</a>';
+                 echo '<h2 style="font-weight: bold;">' . h($row["nom_prod"]) . '</h2>';
+                 echo '<p style="height:20px">Type: ' .h($row["type_prod"]).'</p>';
+                 echo '<p>Prix: ' . h($row["prix_prod"]) . ' DZ</p>';
+                 echo '<a href="product.php?id_prod='. h($row["id_prod"]) .'" class="btn btn-outline-dark">Détails</a>';
                  echo '</div>';
                  echo '</div>';
                  

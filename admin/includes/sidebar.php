@@ -66,7 +66,7 @@
       
                    foreach ($rows as $row){
                    
-                   echo '  ' . $row["username"].' ';
+                   echo '  ' . h($row["username"]).' ';
                    
                    
                   }?></h1>

@@ -4,7 +4,7 @@ if (!isset($_SESSION['id'])) {
     header('location:dashboard.php');
 }
 if (!empty($_SESSION["id"])) {
-    $id = $_SESSION["id"];
+    $id = (int) $_SESSION["id"];
     $result = mysqli_query($conn, "SELECT * FROM `pharmacien` WHERE id = $id");
     $row = mysqli_fetch_assoc($result);
 } else {
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
 <!DOCTYPE html>
 <html lang="">
 <head>
-    <title>Pharma Finder | <?php echo strtoupper("$nom $prenom "); ?></title>
+    <title>Pharma Finder | <?php echo h(strtoupper("$nom $prenom ")); ?></title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link href="https://fonts.googleapis.com/css?family=Rubik:400,700|Crimson+Text:400,400i" rel="stylesheet">
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
                         </div>
                     </div>
                     <div class="icons">
-                        <a href="#" class="dropdown-toggle " data-toggle="dropdown"><?php echo strtoupper("$nom $prenom "); ?></a>
+                        <a href="#" class="dropdown-toggle " data-toggle="dropdown"><?php echo h(strtoupper("$nom $prenom ")); ?></a>
                         <ul class="dropdown-menu">
                             <ul class="dropdown">
                                 <li><a href="edit-profile.php?id=<?php echo "$id_phar"; ?>" >Modifier votre compte</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</li>
@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
             <div class="container">
                 <div class="row">
                     <div class="col-md-12 mb-0">
-                        <u class="text-black">Bienvenue dans votre espace <?php echo strtoupper("$nom $prenom "); ?></u>
+                        <u class="text-black">Bienvenue dans votre espace <?php echo h(strtoupper("$nom $prenom ")); ?></u>
                     </div>
                 </div>
             </div>
@@ -106,23 +106,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
                                     ?>
                                             <tr>
                                                 <td class="product-thumbnail">
-                                                    <?php echo '<img src="../assets/images/' . $img . '" alt="Image" height=200px width=230px>'; ?>
+                                                    <?php echo '<img src="../assets/images/' . h($img) . '" alt="Image" height=200px width=230px>'; ?>
                                                 </td>
                                                 <td class="product-name">
-                                                    <h3><?php echo $nom_prod; ?></h3>
+                                                    <h3><?php echo h($nom_prod); ?></h3>
                                                 </td>
                                                 <td class="product-type">
-                                                    <h4><?php echo $type_prod; ?></h4>
+                                                    <h4><?php echo h($type_prod); ?></h4>
                                                 </td>
                                                 <td class="product-price">
-                                                    <p><?php echo $prix_prod; ?> DZ</p>
+                                                    <p><?php echo h($prix_prod); ?> DZ</p>
                                                 </td>
                                                 <td>
                                                     <div class="input-group mb-3 ml-3">
                                                         <div class="input-group-prepend">
                                                             <div style="text-align: center; ">
                                                                 <input type="number" name="qt[]" placeholder="Entrer votre quantité" required>
-                                                                <input type="hidden" name="id_prod[]" value="<?php echo $id_prod; ?>">
+                                                                <input type="hidden" name="id_prod[]" value="<?php echo h($id_prod); ?>">
                                                             </div>
                                                         </div>
                                                     </div>

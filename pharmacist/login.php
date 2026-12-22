@@ -1,5 +1,3 @@
-
-
 <?php /* Author: Ilyes Ouarem */
 include  '../config.php';
  if(!empty($_SESSION["id_ph"])){
@@ -10,16 +8,26 @@ include  '../config.php';
   $username = $_POST["username"];
   $password = $_POST["password"];
 
-  $username = mysqli_real_escape_string($conn, $username);
-  $sql = " SELECT * FROM `pharmacien` WHERE username = '$username' AND pharmacie_activé='1'";
-  $result = mysqli_query($conn,$sql);
+  // Only validated and active accounts may log in
+  $stmt = mysqli_prepare($conn, "SELECT * FROM `pharmacien` WHERE username = ? AND pharmacie_activé = '1' AND état = 'validé'");
+  mysqli_stmt_bind_param($stmt, "s", $username);
+  mysqli_stmt_execute($stmt);
+  $result = mysqli_stmt_get_result($stmt);
   $row = mysqli_fetch_assoc($result);
 
-  if(mysqli_num_rows($result) > 0){
-    if($password == $row['password']){
+  if($row){
+    if(check_password($password, $row['password'], $needsRehash)){
+      if($needsRehash){
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $up = mysqli_prepare($conn, "UPDATE `pharmacien` SET password = ? WHERE id = ?");
+        mysqli_stmt_bind_param($up, "si", $hash, $row["id"]);
+        mysqli_stmt_execute($up);
+      }
+      session_regenerate_id(true);
       $_SESSION["login"] = true;
       $_SESSION["id"] = $row["id"];
       header("Location: dashboard.php");
+      exit;
     }
     else{
       echo
@@ -28,7 +36,7 @@ include  '../config.php';
   }
   else{
     echo
-    "<script> alert('Utilisateur non enregistré'); </script>";
+    "<script> alert('Utilisateur non enregistré, désactivé ou en attente de validation'); </script>";
   }
 }
 

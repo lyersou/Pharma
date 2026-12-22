@@ -6,7 +6,7 @@ $itemsPerPage = 9;
 
 // Determine the current page
 if (isset($_GET['page'])) {
-  $currentPage = $_GET['page'];
+  $currentPage = max(1, (int) $_GET["page"]);
 } else {
   $currentPage = 1;
 }
@@ -120,13 +120,13 @@ $result = mysqli_query($conn, $sql);
             if (mysqli_num_rows($result) > 0) {
               while ($row = mysqli_fetch_assoc($result)) {
                 echo '<div class="card shadow" style="width: 18rem;">';
-                echo '<a><img src="assets/images/' . $row["img"] . '" alt="Image" width="286" height="250"></a>';
+                echo '<a><img src="assets/images/' . h($row["img"]) . '" alt="Image" width="286" height="250"></a>';
                 echo '<div class="card-body">';
-                echo '<h2 style="font-weight: bold;">' . $row["nom_prod"] . '</h2>';
+                echo '<h2 style="font-weight: bold;">' . h($row["nom_prod"]) . '</h2>';
                 echo' ';
-                echo '<p style="height:20px">Type: ' . $row["type_prod"] . '</p>';
-                echo '<p>Price: ' . $row["prix_prod"] . 'dz</p>';
-                echo '<a href="product.php?id_prod=' . $row["id_prod"] . '" class="btn btn-outline-dark">Détails</a>';
+                echo '<p style="height:20px">Type: ' . h($row["type_prod"]) . '</p>';
+                echo '<p>Price: ' . h($row["prix_prod"]) . 'dz</p>';
+                echo '<a href="product.php?id_prod=' . h($row["id_prod"]) . '" class="btn btn-outline-dark">Détails</a>';
                 echo '</div>';
                 echo '</div>';
                 

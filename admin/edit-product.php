@@ -90,7 +90,7 @@ include_once("./includes/navbar.php");
             $result_cat = mysqli_query($conn, $sql);
             while ($cat = mysqli_fetch_assoc($result_cat)) {
               $selected = ($cat['id_cat'] == $row['id_cat']) ? 'selected' : '';
-              echo '<option value="' . $cat["id_cat"] . '" ' . $selected . '>' . htmlspecialchars($cat["nom_cat"]) . '</option>';
+              echo '<option value="' . h($cat["id_cat"]) . '" ' . $selected . '>' . htmlspecialchars($cat["nom_cat"]) . '</option>';
             }
             mysqli_free_result($result_cat);
             ?>
@@ -126,7 +126,7 @@ include_once("./includes/navbar.php");
       <div class="col-12">
         <div class="form-group">
           
-            <img src="../assets/images/<?php echo $row['img']; ?>" alt="<?php echo $row['img']; ?>" style="width: 200px;">
+            <img src="../assets/images/<?php echo h($row['img']); ?>" alt="<?php echo h($row['img']); ?>" style="width: 200px;">
           
           <input type="file" name="image" class="form-control" accept="image/jpg,image/png,image/svg">
         </div>

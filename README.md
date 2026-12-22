@@ -145,7 +145,7 @@ $conn = mysqli_connect($servername='localhost:3307', 'root', $password='', $db='
 | Pharmacist | `pharmacist07` | `Pharma#Demo2023` | Pending: waits in the admin's *Demandes* list |
 | Pharmacist | `pharmacist02` | `Pharma#Demo2023` | Deactivated: cannot log in |
 
-The sample data has 10 pharmacist accounts, `pharmacist01` to `pharmacist10`, all with the password `Pharma#Demo2023`. Emails and phone numbers in the sample data are fake (`…@example.com`, `000…`).
+The sample data has 10 pharmacist accounts, `pharmacist01` to `pharmacist10`, all with the password `Pharma#Demo2023`. Emails and phone numbers in the sample data are fake (`…@example.com`, `000…`). Passwords are stored as hashes (`password_hash`): the plain-text passwords in the sample data are replaced by a hash the first time each account logs in.
 
 > ⚠️ These are **demo accounts for local testing only**. They are published in this README, so change every password (and create your own admin) before putting the site on a real server.
 
