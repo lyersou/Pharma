@@ -121,7 +121,6 @@ if (!$rows) {
               <div id="map" style="height: 500px;"></div>
 
               <!-- Leaflet map initialization script -->
-              <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
               <script>
                 var map = L.map('map').setView([36.0740, 4.7630], 14);
 

@@ -10,8 +10,29 @@ if (!isset($_SESSION['id_admin'])) {
 if (isset($_POST["Modifier"])) {
     csrf_check();
     $id = (int) $_POST["id_admin"];
-    $nom = $_POST['nom'];
-    $pass = $_POST['password'];
+    $nom = isset($_POST['nom']) ? trim((string) $_POST['nom']) : '';
+    $pass = isset($_POST['password']) ? (string) $_POST['password'] : '';
+
+    // The username must be filled in, storable and not used by another admin
+    $error = null;
+    if ($nom === '' || !storable_text($nom) || strlen($nom) > 255) {
+        $error = "Nom d'utilisateur invalide";
+    } else {
+        $dup = mysqli_prepare($conn, "SELECT id_admin FROM `admin` WHERE username = ? AND id_admin != ?");
+        mysqli_stmt_bind_param($dup, "si", $nom, $id);
+        mysqli_stmt_execute($dup);
+        mysqli_stmt_store_result($dup);
+        if (mysqli_stmt_num_rows($dup) > 0) {
+            $error = "Ce nom d'utilisateur est déjà pris";
+        }
+    }
+    if ($error === null && $pass !== '' && strlen($pass) < 8) {
+        $error = 'Le mot de passe doit contenir au moins 8 caractères';
+    }
+    if ($error !== null) {
+        header("Location:index.php?msg=" . urlencode($error));
+        exit;
+    }
 
     if ($pass === '') {
         // An empty password keeps the current one
@@ -93,7 +114,7 @@ include "./includes/navbar.php";
                                 <div class="col-12">
                                     <div class="form-group">
                                         <label>Nom</label>
-                                        <input type="text" name="nom" class="form-control" placeholder="Enter Nom" value="<?php echo h($row['username']); ?>">
+                                        <input type="text" name="nom" class="form-control" placeholder="Enter Nom" required value="<?php echo h($row['username']); ?>">
                                     </div>
                                 </div>
                                 <div class="col-12">

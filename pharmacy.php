@@ -34,8 +34,6 @@ $lon = $phar['longitude'];
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" integrity="sha256-kLaT2GOSpHechhsozzB+flnD+zUyjE2LlfWPgU04xyI=" crossorigin=""/>
   <link rel="stylesheet" href="assets/css/style.css">
 
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.css" integrity="sha512-TBNugUp0/HzuSvclEmV7b63FgRO29h7O8WuzbMJsmvLlCQKrE9IktcTAKrZ04ldw6UZZO6Ug/3xqy6CDiZhFgA==" crossorigin=""/>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.js" integrity="sha512-xdnhXzq3BLZpaw28ZgJt7ktu87aev8x/M4L4NxPNbV7pE9Xtd8V7oMvheQhVdM63FIt8+7Ooi4pl4bpxmVlxJg==" crossorigin=""></script>
     
   <style>
     
@@ -139,13 +137,12 @@ $lon = $phar['longitude'];
                     <a  class="banner-1 h-100 d-flex " style="height: 300px; width: 500px;; margin-left:200px; border: 1px solid black; ">
                     <div id="map"></div>
                       <script>
-                        var map = L.map('map').setView([36.0740, 4.7630],13);
+                        var map = L.map('map').setView(<?php echo json_encode([(float) $lat, (float) $lon]); ?>, 15);
                         var OpenStreetMap_France = L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
                         maxZoom: 20,
                         attribution: '&copy; OpenStreetMap France | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                         }).addTo(map);
                         <?php
-                          $conn = mysqli_connect('localhost:3307', 'root', '','pharmaa');
 
                           $query = "SELECT * FROM pharmacien WHERE id = $id";
                           $result = mysqli_query($conn, $query);

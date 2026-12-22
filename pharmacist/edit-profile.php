@@ -30,27 +30,38 @@ if (isset($_POST["submit"])) {
   $email = $keep('email', $email);
   $num_tele = $keep('num_tel', $num_tele);
   $nomph = $keep('nomph', $nomph);
-  $long = $keep('long', $long);
-  $lati = $keep('lati', $lati);
+  // Accept a comma as decimal separator (36,0786)
+  $long = str_replace(',', '.', $keep('long', $long));
+  $lati = str_replace(',', '.', $keep('lati', $lati));
 
-  $dupStmt = mysqli_prepare($conn, "SELECT id FROM `pharmacien` WHERE `username` = ? AND `id` != ?");
-  mysqli_stmt_bind_param($dupStmt, "si", $username, $id);
-  mysqli_stmt_execute($dupStmt);
-  mysqli_stmt_store_result($dupStmt);
-  if (mysqli_stmt_num_rows($dupStmt) > 0) {
-    echo "<script> alert('Nom d\'utilisateur est déjà pris'); </script>";
+  $error = pharmacist_form_error($conn, [
+    'username' => $username, 'nom' => $nom, 'prenom' => $prenom, 'adresse' => $address,
+    'email' => $email, 'num_tel' => $num_tele, 'nomph' => $nomph, 'long' => $long, 'lati' => $lati,
+  ], $id);
+  if ($error === null && $password !== '' && strlen($password) < 8) {
+    $error = 'Le mot de passe doit contenir au moins 8 caractères';
+  }
+  if ($error === null && $password !== $confirmpassword) {
+    $error = 'Le mot de passe ne correspond pas';
+  }
+
+  if ($error !== null) {
+    echo js_alert($error);
   } else {
-    if ($password === $confirmpassword) {
-      // An empty password keeps the current one
-      $hash = $password === '' ? $row['password'] : password_hash($password, PASSWORD_DEFAULT);
-      $stmt = mysqli_prepare($conn, "UPDATE `pharmacien` SET username=?, password=?, nom=?, prenom=?, adresse=?, email=?, num_tel=?, nom_pharmacie=?, longitude=?, latitude=? WHERE id=?");
-      mysqli_stmt_bind_param($stmt, "ssssssssssi", $username, $hash, $nom, $prenom, $address, $email, $num_tele, $nomph, $long, $lati, $id);
-      mysqli_stmt_execute($stmt);
+    // An empty password keeps the current one
+    $hash = $password === '' ? $row['password'] : password_hash($password, PASSWORD_DEFAULT);
+    $stmt = mysqli_prepare($conn, "UPDATE `pharmacien` SET username=?, password=?, nom=?, prenom=?, adresse=?, email=?, num_tel=?, nom_pharmacie=?, longitude=?, latitude=? WHERE id=?");
+    mysqli_stmt_bind_param($stmt, "ssssssssssi", $username, $hash, $nom, $prenom, $address, $email, $num_tele, $nomph, $long, $lati, $id);
+    try {
+      $saved = mysqli_stmt_execute($stmt);
+    } catch (mysqli_sql_exception $e) {
+      $saved = false;
+    }
+    if ($saved) {
       header("Location: dashboard.php");
       exit;
-    } else {
-      echo "<script> alert('Le mot de passe ne correspond pas'); </script>";
     }
+    echo js_alert("La modification a échoué, veuillez réessayer.");
   }
 }
 

@@ -15,4 +15,11 @@ UPDATE `pharmacien`
 SET `longitude` = (@old_longitude := `longitude`),
     `longitude` = `latitude`,
     `latitude`  = @old_longitude
-WHERE CAST(`longitude` AS DECIMAL(12,8)) > CAST(`latitude` AS DECIMAL(12,8));
+-- Rows whose values are not plain numbers are skipped (CASE only compares numbers),
+-- so they cannot make the whole UPDATE fail in strict SQL mode.
+WHERE CASE
+        WHEN `longitude` REGEXP '^-?[0-9]+([.][0-9]+)?$'
+         AND `latitude`  REGEXP '^-?[0-9]+([.][0-9]+)?$'
+        THEN `longitude` + 0 > `latitude` + 0
+        ELSE 0
+      END;

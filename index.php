@@ -241,7 +241,6 @@ if (isset($_POST['submit'])) {
               } else {
                   echo "No pharmacie found";
               }
-              mysqli_close($conn);
             ?>
         </div> 
         </div>
@@ -262,7 +261,6 @@ if (isset($_POST['submit'])) {
             <div id="map" style="height: 500px;"></div>
 
 <!-- Leaflet map initialization script -->
-<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
 <script>
   var map = L.map('map').setView([36.0740, 4.7630], 14);
 
@@ -274,7 +272,6 @@ if (isset($_POST['submit'])) {
 
   <?php
   
-   $conn = mysqli_connect('localhost:3307', 'root', '','pharmaa');
 
   $query = "SELECT * FROM pharmacien WHERE état = 'validé'AND pharmacie_activé='1'";
   $result = mysqli_query($conn, $query);

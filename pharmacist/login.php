@@ -42,6 +42,11 @@ include  '../config.php';
   }
 }
 
+// Coming from a successful sign-up
+if (isset($_GET['inscrit'])) {
+  echo js_alert("Inscription réussie. Votre compte doit être validé par l'administrateur avant de pouvoir vous connecter.");
+}
+
  ?>
 
 

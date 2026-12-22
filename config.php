@@ -32,6 +32,69 @@ if (!function_exists('h')) {
         return false;
     }
 
+    // A <script> that shows a message in a browser alert. The message is
+    // JSON-encoded, so apostrophes or quotes in it cannot break the script.
+    function js_alert($message)
+    {
+        return '<script> alert(' . json_encode($message, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . '); </script>';
+    }
+
+    // True when the text is valid UTF-8 that the database can store. The tables
+    // use utf8mb3, which has no room for 4-byte characters such as emoji.
+    function storable_text($text)
+    {
+        return preg_match('/^[\x{0}-\x{FFFF}]*$/u', (string) $text) === 1;
+    }
+
+    // Check the fields of the pharmacist sign-up and profile forms. $f holds
+    // username, nom, prenom, adresse, email, num_tel, nomph, long, lati (long and
+    // lati already use a dot as decimal separator). $id is the pharmacist being
+    // edited, or 0 for a new sign-up. Returns an error message, or null.
+    function pharmacist_form_error($conn, $f, $id = 0)
+    {
+        $labels = [
+            'username' => ["Le nom d'utilisateur", 255], 'nom' => ['Le nom', 255],
+            'prenom' => ['Le prénom', 255], 'adresse' => ["L'adresse", 255],
+            'email' => ["L'email", 255], 'num_tel' => ['Le numéro de téléphone', 20],
+            'nomph' => ['Le nom de la pharmacie', 100], 'long' => ['La longitude', 100],
+            'lati' => ['La latitude', 100],
+        ];
+        foreach ($labels as $key => $label) {
+            $value = isset($f[$key]) ? trim((string) $f[$key]) : '';
+            if ($value === '') {
+                return $label[0] . ' est obligatoire';
+            }
+            if (!storable_text($value)) {
+                return $label[0] . ' contient des caractères non acceptés (emoji…)';
+            }
+            $length = function_exists('mb_strlen') ? mb_strlen($value, 'UTF-8') : (int) preg_match_all('/./us', $value);
+            if ($length > $label[1]) {
+                return $label[0] . ' est trop long (' . $label[1] . ' caractères maximum)';
+            }
+        }
+        if (!filter_var($f['email'], FILTER_VALIDATE_EMAIL)) {
+            return "L'email n'est pas valide";
+        }
+        if (!is_numeric($f['lati']) || $f['lati'] < -90 || $f['lati'] > 90) {
+            return 'La latitude doit être un nombre entre -90 et 90 (exemple : 36.0786)';
+        }
+        if (!is_numeric($f['long']) || $f['long'] < -180 || $f['long'] > 180) {
+            return 'La longitude doit être un nombre entre -180 et 180 (exemple : 4.7731)';
+        }
+
+        // Username and email must not belong to another pharmacist
+        foreach (['username' => "Ce nom d'utilisateur est déjà pris", 'email' => 'Cet email est déjà utilisé'] as $column => $message) {
+            $stmt = mysqli_prepare($conn, "SELECT id FROM `pharmacien` WHERE `$column` = ? AND id != ?");
+            mysqli_stmt_bind_param($stmt, "si", $f[$column], $id);
+            mysqli_stmt_execute($stmt);
+            mysqli_stmt_store_result($stmt);
+            if (mysqli_stmt_num_rows($stmt) > 0) {
+                return $message;
+            }
+        }
+        return null;
+    }
+
     // Protection against cross-site request forgery (CSRF): every form that
     // changes data sends a secret token kept in the session, and the page
     // checks it before doing anything. Another website cannot know the token.
@@ -87,6 +150,9 @@ if (!function_exists('h')) {
         $length = function ($text) {
             return function_exists('mb_strlen') ? mb_strlen($text, 'UTF-8') : (int) preg_match_all('/./us', $text);
         };
+        if (!storable_text($nom) || !storable_text($desc)) {
+            return 'Le nom et la description ne peuvent pas contenir d\'emoji';
+        }
         if (trim($nom) === '' || $length($nom) > 50) {
             return 'Le nom du produit est obligatoire (50 caractères maximum)';
         }

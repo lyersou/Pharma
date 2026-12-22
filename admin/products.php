@@ -166,9 +166,9 @@ if (isset($_GET['msg'])){
                 <?php
 
                 if ($row['produit_activé'] == 1) {
-                  echo '<form method="POST" action="toggle-product.php" style="margin:0">' . csrf_field() . '<input type="hidden" name="id" value="' . h($row['id_prod']) . '"><input type="hidden" name="produit_activé" value="0"><p><button type="submit" class="btn btn-success btn-sm" style="width: 82px;">Activer </button></p></form>';
+                  echo '<p class="mb-1"><span class="badge badge-success">Actif</span></p><form method="POST" action="toggle-product.php" style="margin:0">' . csrf_field() . '<input type="hidden" name="id" value="' . h($row['id_prod']) . '"><input type="hidden" name="produit_activé" value="0"><p><button type="submit" class="btn btn-danger btn-sm" style="min-width: 96px;">Désactiver</button></p></form>';
                 } else {
-                  echo '<form method="POST" action="toggle-product.php" style="margin:0">' . csrf_field() . '<input type="hidden" name="id" value="' . h($row['id_prod']) . '"><input type="hidden" name="produit_activé" value="1"><p><button type="submit" class="btn btn-danger btn-sm ">Désactiver </button></p></form>';
+                  echo '<p class="mb-1"><span class="badge badge-secondary">Inactif</span></p><form method="POST" action="toggle-product.php" style="margin:0">' . csrf_field() . '<input type="hidden" name="id" value="' . h($row['id_prod']) . '"><input type="hidden" name="produit_activé" value="1"><p><button type="submit" class="btn btn-success btn-sm" style="min-width: 96px;">Activer</button></p></form>';
                 }
 
                 ?>

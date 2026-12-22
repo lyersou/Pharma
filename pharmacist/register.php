@@ -5,38 +5,51 @@ if(!empty($_SESSION["id"])){
 }
 if (isset($_POST["submit"])){
   csrf_check();
-  $username = $_POST['username'];
-  $password = $_POST['password'];
-  $confirmpassword = $_POST['cpassword'];
-  $nom =$_POST['nom'];
-  $prenom =$_POST['prenom'];
-  $address =$_POST['adresse'];
-  $email = $_POST['email'];
-  $num_tele=$_POST['num_tel'];
-  $nomph=$_POST['nomph'];
-  $long=$_POST['long'];
-  $lati=$_POST['lati'];
+  $post = function ($field) {
+    return isset($_POST[$field]) ? trim((string) $_POST[$field]) : '';
+  };
+  $username = $post('username');
+  $password = isset($_POST['password']) ? (string) $_POST['password'] : '';
+  $confirmpassword = isset($_POST['cpassword']) ? (string) $_POST['cpassword'] : '';
+  $nom = $post('nom');
+  $prenom = $post('prenom');
+  $address = $post('adresse');
+  $email = $post('email');
+  $num_tele = $post('num_tel');
+  $nomph = $post('nomph');
+  // Accept a comma as decimal separator (36,0786)
+  $long = str_replace(',', '.', $post('long'));
+  $lati = str_replace(',', '.', $post('lati'));
 
-  $dupStmt = mysqli_prepare($conn, "SELECT id FROM `pharmacien` WHERE `username` = ?");
-  mysqli_stmt_bind_param($dupStmt, "s", $username);
-  mysqli_stmt_execute($dupStmt);
-  mysqli_stmt_store_result($dupStmt);
-  if(mysqli_stmt_num_rows($dupStmt)>0){
-    echo "<script> alert('Nom d\'utilisateur ou e-mail a déjà pris'); </script>";
+  $error = pharmacist_form_error($conn, [
+    'username' => $username, 'nom' => $nom, 'prenom' => $prenom, 'adresse' => $address,
+    'email' => $email, 'num_tel' => $num_tele, 'nomph' => $nomph, 'long' => $long, 'lati' => $lati,
+  ]);
+  if ($error === null && strlen($password) < 8) {
+    $error = 'Le mot de passe doit contenir au moins 8 caractères';
   }
-    else{
-      if($password === $confirmpassword){
-        $hash = password_hash($password, PASSWORD_DEFAULT);
-        $stmt = mysqli_prepare($conn, "INSERT INTO `pharmacien`(username,password,nom,prenom,adresse,email,num_tel,nom_pharmacie,longitude,latitude,pharmacie_activé,état) VALUES(?,?,?,?,?,?,?,?,?,?,'1','en attente')");
-        mysqli_stmt_bind_param($stmt, "ssssssssss", $username, $hash, $nom, $prenom, $address, $email, $num_tele, $nomph, $long, $lati);
-        mysqli_stmt_execute($stmt);
-        header("Location: login.php");
-        exit;
-      }
-      else{
-        echo "<script> alert('Le mot de passe ne correspond pas'); </script>";
-      }
+  if ($error === null && $password !== $confirmpassword) {
+    $error = 'Le mot de passe ne correspond pas';
+  }
+
+  if ($error !== null) {
+    echo js_alert($error);
+  } else {
+    $hash = password_hash($password, PASSWORD_DEFAULT);
+    $stmt = mysqli_prepare($conn, "INSERT INTO `pharmacien`(username,password,nom,prenom,adresse,email,num_tel,nom_pharmacie,longitude,latitude,pharmacie_activé,état) VALUES(?,?,?,?,?,?,?,?,?,?,'1','en attente')");
+    mysqli_stmt_bind_param($stmt, "ssssssssss", $username, $hash, $nom, $prenom, $address, $email, $num_tele, $nomph, $long, $lati);
+    try {
+      $saved = mysqli_stmt_execute($stmt);
+    } catch (mysqli_sql_exception $e) {
+      $saved = false;
     }
+    if ($saved) {
+      // The account waits for the admin's validation before it can log in
+      header("Location: login.php?inscrit=1");
+      exit;
+    }
+    echo js_alert("L'inscription a échoué, veuillez réessayer.");
+  }
 }
  ?>
 
@@ -136,11 +149,11 @@ if (isset($_POST["submit"])){
                 <div class="form-group row">
                   <div class="col-md-12">
                     <label for="c_fname" class="text-black"style="margin-left:11%;width:800px;">Nom utilisateur</label>
-                    <input name ="username" type="text" class="form-control"style="margin-left:11%;width:800px;">
+                    <input name ="username" type="text" class="form-control"style="margin-left:11%;width:800px;" required value="<?php echo isset($username) ? h($username) : ''; ?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Mot de passe</label>
-                    <input name="password" type="password" class="form-control"style="margin-left:11%;width:800px;">
+                    <input name="password" type="password" class="form-control"style="margin-left:11%;width:800px;" minlength="8" required>
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Confirmer mot de passe</label>
@@ -148,35 +161,35 @@ if (isset($_POST["submit"])){
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Nom</label>
-                    <input name="nom" type="text" class="form-control"style="margin-left:11%;width:800px;">
+                    <input name="nom" type="text" class="form-control"style="margin-left:11%;width:800px;" required value="<?php echo isset($nom) ? h($nom) : ''; ?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Prénom</label>
-                    <input name="prenom" type="text" class="form-control"style="margin-left:11%;width:800px;">
+                    <input name="prenom" type="text" class="form-control"style="margin-left:11%;width:800px;" required value="<?php echo isset($prenom) ? h($prenom) : ''; ?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Adresse</label>
-                    <input name="adresse" type="text" class="form-control"style="margin-left:11%;width:800px;">
+                    <input name="adresse" type="text" class="form-control"style="margin-left:11%;width:800px;" required value="<?php echo isset($address) ? h($address) : ''; ?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Email</label>
-                    <input name="email" type="email" class="form-control"style="margin-left:11%;width:800px;">
+                    <input name="email" type="email" class="form-control"style="margin-left:11%;width:800px;" required value="<?php echo isset($email) ? h($email) : ''; ?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Num de téléphone</label>
-                    <input name="num_tel" type="text" class="form-control"style="margin-left:11%;width:800px;">
+                    <input name="num_tel" type="text" class="form-control"style="margin-left:11%;width:800px;" required value="<?php echo isset($num_tele) ? h($num_tele) : ''; ?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Nom de votre pharmacie</label>
-                    <input name="nomph" type="text" class="form-control"style="margin-left:11%;width:800px;">
+                    <input name="nomph" type="text" class="form-control"style="margin-left:11%;width:800px;" required value="<?php echo isset($nomph) ? h($nomph) : ''; ?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Longitude de votre pharmacie</label>
-                    <input name="long" type="text" class="form-control"style="margin-left:11%;width:800px;">
+                    <input name="long" type="text" class="form-control"style="margin-left:11%;width:800px;" required value="<?php echo isset($long) ? h($long) : ''; ?>">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Latitude de votre pharmacie</label>
-                    <input name="lati" type="text" class="form-control"style="margin-left:11%;width:800px;">
+                    <input name="lati" type="text" class="form-control"style="margin-left:11%;width:800px;" required value="<?php echo isset($lati) ? h($lati) : ''; ?>">
                   </div>
                 </div>
               </div>
