@@ -22,7 +22,6 @@ The site's interface is in **French**. Code, file names and this documentation a
 8. [Database](#8-database)
 9. [UML diagrams](#9-uml-diagrams)
 10. [Screenshots](#10-screenshots)
-11. [Known limitations and ideas for the future](#11-known-limitations-and-ideas-for-the-future)
 
 ---
 
