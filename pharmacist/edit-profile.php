@@ -4,15 +4,12 @@ include '../config.php';
 $row = current_pharmacist($conn);
 $id = (int) $row["id"];
 
-$username = $row['username'];
-$nom = $row['nom'];
-$prenom = $row['prenom'];
-$address = $row['adresse'];
-$email = $row['email'];
-$num_tele = $row['num_tel'];
-$nomph = $row['nom_pharmacie'];
-$long = $row['longitude'];
-$lati = $row['latitude'];
+// The values stored for this account, shown in the form
+$stored = function () use ($row) {
+  return [$row['username'], $row['nom'], $row['prenom'], $row['adresse'], $row['email'],
+    $row['num_tel'], $row['nom_pharmacie'], $row['longitude'], $row['latitude']];
+};
+list($username, $nom, $prenom, $address, $email, $num_tele, $nomph, $long, $lati) = $stored();
 
 if (isset($_POST["submit"])) {
   csrf_check();
@@ -75,6 +72,9 @@ if (isset($_POST["submit"])) {
     }
     $alert = js_alert("La modification a échoué (nom d'utilisateur ou email déjà utilisé ?), veuillez réessayer.");
   }
+  // Nothing was saved (success leaves the page above): show the stored
+  // values again, not the rejected ones, so nobody thinks they were changed
+  list($username, $nom, $prenom, $address, $email, $num_tele, $nomph, $long, $lati) = $stored();
 }
 
 ?>
