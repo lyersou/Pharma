@@ -97,7 +97,7 @@ Clone the repository (or download the ZIP) into the web folder of WampServer:
 
 ```bash
 cd C:\wamp64\www
-git clone https://github.com/lyersou/Pharma.git Pharma
+git clone https://github.com/lyersou/pharma-finder.git Pharma
 ```
 
 You should now have `C:\wamp64\www\Pharma\index.php`.
