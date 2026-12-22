@@ -18,7 +18,6 @@ if ($term === '') {
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
   <link href="https://fonts.googleapis.com/css?family=Rubik:400,700|Crimson+Text:400,400i" rel="stylesheet">
-  <link rel="stylesheet" href="fonts/icomoon/style.css">
 
   <link rel="stylesheet" href="assets/css/bootstrap.min.css">
   <link rel="stylesheet" href="assets/css/owl.carousel.min.css">
@@ -161,7 +160,7 @@ mysqli_close($conn);
         <div class="row pt-5 mt-5 text-center">
           <div class="col-md-12">
             <p>
-            Bienvenue à <a href="index.php" target="_blank">Pharma Finder</a> <i class="icon-heart" aria-hidden="true"></i>
+            Bienvenue à <a href="index.php" target="_blank">Pharma Finder</a> <span aria-hidden="true">&hearts;</span>
            </p>
           </div>
 
