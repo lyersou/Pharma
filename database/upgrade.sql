@@ -14,9 +14,13 @@
 CREATE TABLE IF NOT EXISTS `login_attempts` (
   `attempt_key` char(64) NOT NULL,
   `attempts` int NOT NULL,
-  `first_attempt` int NOT NULL,
+  `first_attempt` bigint NOT NULL,
   PRIMARY KEY (`attempt_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_bin;
+
+-- A table created by an older copy of this script used an INT, which cannot
+-- hold times after January 2038 (safe to run again)
+ALTER TABLE `login_attempts` MODIFY `first_attempt` bigint NOT NULL;
 
 -- --------------------------------------------------------
 -- 2. Pharmacy coordinates
