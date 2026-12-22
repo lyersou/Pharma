@@ -126,8 +126,11 @@ if (!function_exists('h')) {
     // each one sees itself and the ones before it. Returns true when blocked.
     function attempts_start($conn, $limits)
     {
-        attempts_record_failure($conn, $limits);
         $window = time() - 900;
+        // Forget attempts older than 15 minutes, so the table does not grow
+        // forever (for example with one new username per request)
+        login_attempts_query($conn, "DELETE FROM login_attempts WHERE first_attempt <= ?", "i", $window);
+        attempts_record_failure($conn, $limits);
         foreach ($limits as $key => $limit) {
             $stmt = login_attempts_query($conn, "SELECT attempts FROM login_attempts WHERE attempt_key = ? AND first_attempt > ?", "si", $key, $window);
             $attempt = $stmt ? mysqli_fetch_assoc(mysqli_stmt_get_result($stmt)) : null;
