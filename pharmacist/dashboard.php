@@ -1,30 +1,52 @@
 <?php /* Author: Ilyes Ouarem */
 include '../config.php';
-if (!isset($_SESSION['id'])) {
-    header('location:dashboard.php');
-}
-if (!empty($_SESSION["id"])) {
-    $id = (int) $_SESSION["id"];
-    $result = mysqli_query($conn, "SELECT * FROM `pharmacien` WHERE id = $id");
-    $row = mysqli_fetch_assoc($result);
-} else {
-    header("Location: ../index.php");
-}
-$id_phar= $row["id"];
+$row = current_pharmacist($conn);
+$id = (int) $row["id"];
+$id_phar = $id;
 $nom = $row["nom"];
 $prenom = $row["prenom"];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
-    $qtValues = $_POST["qt"];
-    $idProdValues = $_POST["id_prod"];
-    $deleteQuery = "DELETE FROM produit_dans_pharmacie WHERE id = $id";
-    mysqli_query($conn, $deleteQuery);
-    foreach ($qtValues as $index => $qt) {
-        $id_prod = $idProdValues[$index];
-        $stmt = mysqli_prepare($conn, "INSERT INTO produit_dans_pharmacie (id, id_prod, quantite) VALUES (?, ?, ?)");
-        mysqli_stmt_bind_param($stmt, "iii", $id, $id_prod, $qt);
-        mysqli_stmt_execute($stmt);
+    csrf_check();
+    $qtValues = (isset($_POST["qt"]) && is_array($_POST["qt"])) ? $_POST["qt"] : [];
+    $idProdValues = (isset($_POST["id_prod"]) && is_array($_POST["id_prod"])) ? $_POST["id_prod"] : [];
+
+    // Only active products can be updated from this page
+    $active = [];
+    $res = mysqli_query($conn, "SELECT id_prod FROM produit WHERE produit_activé='1'");
+    while ($p = mysqli_fetch_assoc($res)) {
+        $active[(int) $p['id_prod']] = true;
     }
+
+    // Replace the stock of the posted products only: the stock of products
+    // not shown here (deactivated ones) is kept
+    $delete = mysqli_prepare($conn, "DELETE FROM produit_dans_pharmacie WHERE id = ? AND id_prod = ?");
+    $insert = mysqli_prepare($conn, "INSERT INTO produit_dans_pharmacie (id, id_prod, quantite) VALUES (?, ?, ?)");
+    mysqli_begin_transaction($conn);
+    foreach ($qtValues as $index => $qt) {
+        $id_prod = isset($idProdValues[$index]) ? (int) $idProdValues[$index] : 0;
+        $qt = trim((string) $qt);
+        if (!isset($active[$id_prod]) || !ctype_digit($qt)) {
+            continue; // unknown product, empty, negative or non-numeric quantity
+        }
+        $qt = (int) $qt;
+        mysqli_stmt_bind_param($delete, "ii", $id, $id_prod);
+        mysqli_stmt_execute($delete);
+        mysqli_stmt_bind_param($insert, "iii", $id, $id_prod, $qt);
+        mysqli_stmt_execute($insert);
+    }
+    mysqli_commit($conn);
     $successMessage = 'Confirmation successful!';
+}
+
+// Current quantities, to pre-fill the form
+$stock = [];
+$stmt = mysqli_prepare($conn, "SELECT id_prod, quantite FROM produit_dans_pharmacie WHERE id = ?");
+mysqli_stmt_bind_param($stmt, "i", $id);
+mysqli_stmt_execute($stmt);
+$res = mysqli_stmt_get_result($stmt);
+while ($s = mysqli_fetch_assoc($res)) {
+    $stock[(int) $s['id_prod']] = $s['quantite'];
 }
 ?>
 <!DOCTYPE html>
@@ -76,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
         <div class="site-section">
             <div class="container">
                 <div class="row mb-5">
-                    <form class="col-md-12" method="post">
+                    <form class="col-md-12" method="post"><?php echo csrf_field(); ?>
                         <div class="site-blocks-table">
                         <?php if (!empty($successMessage)) : ?>
                             <div class="alert alert-success"><?php echo $successMessage; ?></div>
@@ -121,7 +143,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
                                                     <div class="input-group mb-3 ml-3">
                                                         <div class="input-group-prepend">
                                                             <div style="text-align: center; ">
-                                                                <input type="number" name="qt[]" placeholder="Entrer votre quantité" required>
+                                                                <input type="number" name="qt[]" min="0" step="1" placeholder="Entrer votre quantité" value="<?php echo isset($stock[(int) $id_prod]) ? h($stock[(int) $id_prod]) : ''; ?>" required>
                                                                 <input type="hidden" name="id_prod[]" value="<?php echo h($id_prod); ?>">
                                                             </div>
                                                         </div>

@@ -1,7 +1,5 @@
 <?php /* Author: Ilyes Ouarem */
 include '../config.php';
-include "./includes/top.php";
-include "./includes/navbar.php";
 
 // Check if the admin is logged in; redirect to login page if not
 if (!isset($_SESSION['id_admin'])) {
@@ -10,6 +8,7 @@ if (!isset($_SESSION['id_admin'])) {
 }
 
 if (isset($_POST["Modifier"])) {
+    csrf_check();
     $id = (int) $_POST["id_admin"];
     $nom = $_POST['nom'];
     $pass = $_POST['password'];
@@ -28,6 +27,9 @@ if (isset($_POST["Modifier"])) {
     exit;
 }
 
+// The page's HTML starts here, after every redirect above
+include "./includes/top.php";
+include "./includes/navbar.php";
 ?>
 
 <div class="container-fluid">
@@ -77,7 +79,7 @@ if (isset($_POST["Modifier"])) {
         </div>
 
         <?php foreach ($rows as $row) : ?>
-            <form action="" method="POST">
+            <form action="" method="POST"><?php echo csrf_field(); ?>
                 <div class="modal fade" id="modifier<?php echo $row['id_admin']; ?>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
                     <div class="modal-dialog" role="document">
                         <div class="modal-content">

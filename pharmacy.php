@@ -2,7 +2,7 @@
 include 'config.php';
 
 $id = isset($_GET["id"]) ? (int) $_GET["id"] : 0;
-$sql = "SELECT * FROM pharmacien WHERE id = $id";
+$sql = "SELECT * FROM pharmacien WHERE id = $id AND pharmacie_activé='1' AND état='validé'";
 $result = mysqli_query($conn, $sql);
 $phar = mysqli_fetch_assoc($result);
 if (!$phar) {
@@ -156,7 +156,7 @@ $lon = $phar['longitude'];
                                 $lat = $row['latitude'];
                                 $lon = $row['longitude'];
                                 $id_phar = (int) $id_phar;
-                                $coords = json_encode([(float) $lon, (float) $lat]);
+                                $coords = json_encode([(float) $lat, (float) $lon]);
                                 $popup = json_encode('<a>' . h($nom) . '</a>', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
                                 echo "var marker$id_phar = L.marker($coords).addTo(map); marker$id_phar.bindPopup($popup);";
                               }

@@ -4,12 +4,9 @@ if (!isset($_SESSION['id_admin'])) {
   header('Location: login.php');
   exit;
 }
-?>
-<?php include_once("./includes/top.php"); ?>
-<?php include_once("./includes/navbar.php"); ?>
 
-<?php 
          if (isset($_POST['valide'])){
+           csrf_check();
             $id = (int) $_POST['id'];
             $stmt = mysqli_prepare($conn, "UPDATE pharmacien SET état = 'validé' WHERE id = ?");
             mysqli_stmt_bind_param($stmt, "i", $id);
@@ -19,6 +16,7 @@ if (!isset($_SESSION['id_admin'])) {
             exit;
          } 
          if (isset($_POST['supprimer'])){
+           csrf_check();
           // Only pending requests can be deleted from this page
           $id = (int) $_POST['id'];
           $stmt = mysqli_prepare($conn, "DELETE FROM pharmacien WHERE id = ? AND état = 'en attente'");
@@ -26,8 +24,10 @@ if (!isset($_SESSION['id_admin'])) {
           mysqli_stmt_execute($stmt);
           header("Location:requests.php?msg=Suppression terminée");
           exit;
-         } 
+         }
         ?>
+<?php include_once("./includes/top.php"); ?>
+<?php include_once("./includes/navbar.php"); ?>
 
 
 
@@ -105,7 +105,7 @@ if (isset($_GET['msg'])){
                               <td><?php echo h($row['état']); ?></td>
 
                               <td>
-                                <form action="" method="POST">
+                                <form action="" method="POST"><?php echo csrf_field(); ?>
                                   <input type="hidden" name="id" value="<?php echo h($row['id']); ?>"/>
                                   <input type="submit" name="valide" value="Accepter"class="btn btn-success btn-sm"> &nbsp;&nbsp; 
                                   <input type="submit" name="supprimer" value="Supprimer" class="btn btn-danger btn-sm">

@@ -7,7 +7,7 @@ $result = mysqli_query($conn, $query);
 
 $id_prod = isset($_GET["id_prod"]) ? (int) $_GET["id_prod"] : 0; // Retrieve the id_prod from the previous page
 
-$sql = "SELECT * FROM produit WHERE id_prod = $id_prod";
+$sql = "SELECT * FROM produit WHERE id_prod = $id_prod AND produit_activé='1'";
 $results = mysqli_query($conn, $sql);
 $rows = mysqli_fetch_assoc($results);
 if (!$rows) {
@@ -147,7 +147,7 @@ while ($row = mysqli_fetch_assoc($result)) {
 
   if ($hasProduct) {
     $id_phar = (int) $id_phar;
-    $coords = json_encode([(float) $lon, (float) $lat]);
+    $coords = json_encode([(float) $lat, (float) $lon]);
     $popup = json_encode('<a href="pharmacy.php?id=' . $id_phar . '">' . h($nom) . '</a>', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
     echo "var marker$id_phar = L.marker($coords).addTo(map); marker$id_phar.bindPopup($popup).on('click', function() { window.location.href = 'pharmacy.php?id=$id_phar'; }).openPopup();";
   }

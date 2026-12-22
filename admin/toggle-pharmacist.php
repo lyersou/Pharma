@@ -5,9 +5,15 @@ if (!isset($_SESSION['id_admin'])) {
   exit;
 }
 
-// The link passes the new state: 1 = active, 0 = deactivated
-$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-$pharmacie_activé = (isset($_GET['pharmacie_activé']) && $_GET['pharmacie_activé'] === '1') ? 1 : 0;
+// The form sends the new state: 1 = active, 0 = deactivated
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+  header("Location: index.php");
+  exit;
+}
+csrf_check();
+
+$id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
+$pharmacie_activé = (isset($_POST['pharmacie_activé']) && $_POST['pharmacie_activé'] === '1') ? 1 : 0;
 $stmt = mysqli_prepare($conn, "UPDATE pharmacien SET pharmacie_activé = ? WHERE id = ?");
 mysqli_stmt_bind_param($stmt, "ii", $pharmacie_activé, $id);
 mysqli_stmt_execute($stmt);

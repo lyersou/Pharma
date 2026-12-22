@@ -7,12 +7,20 @@ if (!isset($_SESSION['id_admin'])) {
 }
 
 if (isset($_POST['Ajouter'])) {
+  csrf_check();
   $nom = $_POST['name'];
   $id_cat = $_POST['categorie'];
   $desc = $_POST['desc'];
   $prix = $_POST['prix'];
   $type = $_POST['type'];
   $id_cat = (int) $id_cat;
+
+  // Check every field before anything is saved
+  $error = product_form_error($conn, $nom, $id_cat, $desc, $prix, $type);
+  if ($error !== null) {
+    header("location: products.php?m=" . urlencode($error));
+    exit;
+  }
 
   $dup = mysqli_prepare($conn, "SELECT id_prod FROM `produit` WHERE `nom_prod` = ?");
   mysqli_stmt_bind_param($dup, "s", $nom);
@@ -158,9 +166,9 @@ if (isset($_GET['msg'])){
                 <?php
 
                 if ($row['produit_activé'] == 1) {
-                  echo '<p> <a href="toggle-product.php?id=' . h($row['id_prod']) . '&produit_activé=0" class="btn btn-success btn-sm" style="width: 82px;">Activer </a></p>';
+                  echo '<form method="POST" action="toggle-product.php" style="margin:0">' . csrf_field() . '<input type="hidden" name="id" value="' . h($row['id_prod']) . '"><input type="hidden" name="produit_activé" value="0"><p><button type="submit" class="btn btn-success btn-sm" style="width: 82px;">Activer </button></p></form>';
                 } else {
-                  echo '<p> <a href="toggle-product.php?id=' . h($row['id_prod']) . '&produit_activé=1" class="btn btn-danger btn-sm ">Désactiver </a></p>';
+                  echo '<form method="POST" action="toggle-product.php" style="margin:0">' . csrf_field() . '<input type="hidden" name="id" value="' . h($row['id_prod']) . '"><input type="hidden" name="produit_activé" value="1"><p><button type="submit" class="btn btn-danger btn-sm ">Désactiver </button></p></form>';
                 }
 
                 ?>
@@ -174,7 +182,7 @@ if (isset($_GET['msg'])){
     </div>
   </div>
 
-  <form action="" method="POST" enctype="multipart/form-data">
+  <form action="" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
     <div class="modal fade" id="ajouter_produit" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
       <div class="modal-dialog" role="document">
         <div class="modal-content">
@@ -188,15 +196,15 @@ if (isset($_GET['msg'])){
             <div class="col-12">
               <div class="form-group">
                 <label>Produit Nom</label>
-                <input type="text" name="name" class="form-control" required value=''>
+                <input type="text" name="name" class="form-control" maxlength="50" required>
               </div>
             </div>
 
             <div class="col-12">
               <div class="form-group">
                 <label>Catégorie Nom</label>
-                <select class="form-control category_list" name="categorie" required value=''>
-                  <option>Sélectionner catégorie</option>
+                <select class="form-control category_list" name="categorie" required>
+                  <option value="">Sélectionner catégorie</option>
                   <?php
                   $sql = "SELECT * FROM categorie";
                   $result = mysqli_query($conn, $sql);
@@ -213,22 +221,22 @@ if (isset($_GET['msg'])){
             <div class="col-12">
               <div class="form-group">
                 <label>Produit Description</label>
-                <textarea class="form-control" name="desc" required value=''></textarea>
+                <textarea class="form-control" name="desc" maxlength="1000" required></textarea>
               </div>
             </div>
 
             <div class="col-12">
               <div class="form-group">
                 <label>Produit Prix</label>
-                <input type="number" name="prix" class="form-control" required value=''>
+                <input type="number" name="prix" class="form-control" min="0" step="any" required>
               </div>
             </div>
 
             <div class="col-12">
               <div class="form-group">
                 <label>Produit Type</label>
-                <select class="form-control" name="type" required value=''>
-                  <option>Sélectionner Type</option>
+                <select class="form-control" name="type" required>
+                  <option value="">Sélectionner Type</option>
                   <option>Médicament</option>
                   <option>Biopharma</option>
                 </select>

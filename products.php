@@ -16,7 +16,7 @@ $offset = ($currentPage - 1) * $itemsPerPage;
 
 
 // Count the total number of products
-$totalProducts = mysqli_num_rows(mysqli_query($conn, "SELECT * FROM produit "));
+$totalProducts = mysqli_num_rows(mysqli_query($conn, "SELECT id_prod FROM produit WHERE produit_activé='1'"));
 $totalPages = ceil($totalProducts / $itemsPerPage);
 
 ?>

@@ -7,11 +7,19 @@ if (!isset($_SESSION['id_admin'])) {
 
 $id = isset($_GET['modifier']) ? (int) $_GET['modifier'] : 0;
 if (isset($_POST['Modifier'])) {
+  csrf_check();
   $nom = $_POST['name'];
   $id_cat = (int) $_POST['categorie'];
   $desc = $_POST['desc'];
   $prix = $_POST['prix'];
   $type = $_POST['type'];
+
+  // Check every field before anything is saved
+  $error = product_form_error($conn, $nom, $id_cat, $desc, $prix, $type);
+  if ($error !== null) {
+    header("Location: products.php?msg=" . urlencode($error));
+    exit;
+  }
 
   // Another product with the same name? (the product itself does not count)
   $duplicate = mysqli_prepare($conn, "SELECT id_prod FROM `produit` WHERE `nom_prod` = ? AND id_prod != ?");
@@ -68,20 +76,20 @@ include_once("./includes/navbar.php");
   $result = mysqli_query($conn, $query);
   $row = mysqli_fetch_assoc($result);
   ?>
-  <form action="" method="POST" enctype="multipart/form-data">
+  <form action="" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
     <div class="modal-body" style="margin-left:35%;width: 650px;">
       <div class="col-12">
         <div class="form-group">
           <label>Produit Nom</label>
-          <input type="text" name="name" class="form-control" value="<?php echo htmlspecialchars($row['nom_prod']); ?>">
+          <input type="text" name="name" class="form-control" maxlength="50" required value="<?php echo htmlspecialchars($row['nom_prod']); ?>">
         </div>
       </div>
 
       <div class="col-12">
         <div class="form-group">
           <label>Catégorie Nom</label>
-          <select class="form-control category_list" name="categorie">
-            <option>Sélectionner catégorie</option>
+          <select class="form-control category_list" name="categorie" required>
+            <option value="">Sélectionner catégorie</option>
             <?php
             $sql = "SELECT * FROM categorie";
             $result_cat = mysqli_query($conn, $sql);
@@ -98,22 +106,22 @@ include_once("./includes/navbar.php");
       <div class="col-12">
         <div class="form-group">
           <label>Produit Description</label>
-          <textarea name="desc" class="form-control"><?php echo htmlspecialchars($row['description_prod']); ?></textarea>
+          <textarea name="desc" class="form-control" maxlength="1000" required><?php echo htmlspecialchars($row['description_prod']); ?></textarea>
         </div>
       </div>
 
       <div class="col-12">
         <div class="form-group">
           <label>Produit Prix</label>
-          <input type="number" name="prix" class="form-control" value="<?php echo htmlspecialchars($row['prix_prod']); ?>">
+          <input type="number" name="prix" class="form-control" min="0" step="any" required value="<?php echo htmlspecialchars($row['prix_prod']); ?>">
         </div>
       </div>
 
       <div class="col-12">
         <div class="form-group">
           <label>Produit Type</label>
-          <select class="form-control" name="type">
-            <option>Sélectionner Type</option>
+          <select class="form-control" name="type" required>
+            <option value="">Sélectionner Type</option>
             <option <?php echo ($row['type_prod'] == 'Médicament') ? 'selected' : ''; ?>>Médicament</option>
             <option <?php echo ($row['type_prod'] == 'Biopharma') ? 'selected' : ''; ?>>Biopharma</option>
           </select>

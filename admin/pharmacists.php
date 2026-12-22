@@ -78,9 +78,9 @@ echo'
 
               <?php 
               if($row['pharmacie_activé']==1){
-                echo'<p> <a href="toggle-pharmacist.php?id='.h($row['id']).'&pharmacie_activé=0" class="btn btn-success btn-sm" style="width: 82px;">Activer </a></p>';
+                echo '<form method="POST" action="toggle-pharmacist.php" style="margin:0">' . csrf_field() . '<input type="hidden" name="id" value="' . h($row['id']) . '"><input type="hidden" name="pharmacie_activé" value="0"><p><button type="submit" class="btn btn-success btn-sm" style="width: 82px;">Activer </button></p></form>';
               }else{
-                echo'<p> <a href="toggle-pharmacist.php?id='.h($row['id']).'&pharmacie_activé=1" class="btn btn-danger btn-sm" style="width: 82px;">Désctiver </a></p>';
+                echo '<form method="POST" action="toggle-pharmacist.php" style="margin:0">' . csrf_field() . '<input type="hidden" name="id" value="' . h($row['id']) . '"><input type="hidden" name="pharmacie_activé" value="1"><p><button type="submit" class="btn btn-danger btn-sm" style="width: 82px;">Désctiver </button></p></form>';
               }
               ?>
 

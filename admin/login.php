@@ -4,7 +4,8 @@ include  '../config.php';
 
 
 if(!empty($_SESSION["id_admin"])){
-  header("Location : index.php");
+  header("Location: index.php");
+  exit;
 
  }
 

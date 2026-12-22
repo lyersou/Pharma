@@ -1,7 +1,8 @@
 <?php /* Author: Ilyes Ouarem */
 include  '../config.php';
- if(!empty($_SESSION["id_ph"])){
-  header("Location : dashboard.php");
+ if(!empty($_SESSION["id"])){
+  header("Location: dashboard.php");
+  exit;
 
  }
  if (isset ($_POST["submit"])){

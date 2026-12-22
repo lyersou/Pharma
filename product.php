@@ -12,7 +12,7 @@ $id = isset($_GET["id_prod"]) ? (int) $_GET["id_prod"] : 0;
 
 
 // fetch the product with the given id from the database
-$sql = "SELECT * FROM produit WHERE id_prod = $id";
+$sql = "SELECT * FROM produit WHERE id_prod = $id AND produit_activé='1'";
 $result = mysqli_query($conn, $sql);
 $produit = mysqli_fetch_assoc($result);
 if (!$produit) {

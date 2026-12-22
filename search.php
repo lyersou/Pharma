@@ -108,7 +108,7 @@ $term = $_GET['term'];
            
             
          // Query the database
-          $sql = "SELECT * FROM produit WHERE LOWER(nom_prod) LIKE '%" . mysqli_real_escape_string($conn, strtolower($term)) . "%'";
+          $sql = "SELECT * FROM produit WHERE produit_activé='1' AND LOWER(nom_prod) LIKE '%" . mysqli_real_escape_string($conn, strtolower($term)) . "%'";
           $result = mysqli_query($conn, $sql);
 
           

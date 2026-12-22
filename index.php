@@ -5,7 +5,7 @@ if (isset($_POST['submit'])) {
   $term = $_POST['term'];
 
   // Perform a case-insensitive database query to check if the search term exists in the database
-  $query = "SELECT * FROM produit WHERE LOWER(nom_prod) LIKE '%" . mysqli_real_escape_string($conn, strtolower($term)) . "%'";
+  $query = "SELECT * FROM produit WHERE produit_activé='1' AND LOWER(nom_prod) LIKE '%" . mysqli_real_escape_string($conn, strtolower($term)) . "%'";
   $result = mysqli_query($conn, $query);
 
   if ($result === false) {
@@ -232,7 +232,7 @@ if (isset($_POST['submit'])) {
                   echo '<div class="card shadow" style="width: 18rem;">';
                   echo '<div class="card-body" >';
                   echo '<h2 style="height:60px; font-size:24px; font-weight: bold;">' . h($nomph) . '</h2>';
-                  echo '<h2 style="height:60px; font-size:20px ">' . $num . '</h2>';
+                  echo '<h2 style="height:60px; font-size:20px ">' . h($num) . '</h2>';
                   echo '<a href="pharmacy.php?id='. $id_phar .'" class="btn btn-outline-dark">Détails</a>';
                   echo '</div>';
                   echo '</div>';
@@ -285,7 +285,7 @@ if (isset($_POST['submit'])) {
       $lat = $row['latitude'];
       $lon = $row['longitude'];
       $id_phar = (int) $id_phar;
-      $coords = json_encode([(float) $lon, (float) $lat]);
+      $coords = json_encode([(float) $lat, (float) $lon]);
       $popup = json_encode('<a href="pharmacy.php?id=' . $id_phar . '">' . h($nom) . '</a>', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
       echo "var marker$id_phar = L.marker($coords).addTo(map); marker$id_phar.bindPopup($popup).on('click', function() {
         window.location.href = 'pharmacy.php?id=$id_phar';

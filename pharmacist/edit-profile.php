@@ -1,16 +1,8 @@
 <?php /* Author: Ilyes Ouarem */
 include '../config.php';
 
-if (!empty($_SESSION["id"])) {
-  $id = $_SESSION["id"];
-  $stmt = mysqli_prepare($conn, "SELECT * FROM `pharmacien` WHERE id = ?");
-  mysqli_stmt_bind_param($stmt, "i", $id);
-  mysqli_stmt_execute($stmt);
-  $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
-} else {
-  header("Location: ../index.php");
-  exit;
-}
+$row = current_pharmacist($conn);
+$id = (int) $row["id"];
 
 $username = $row['username'];
 $nom = $row['nom'];
@@ -23,6 +15,7 @@ $long = $row['longitude'];
 $lati = $row['latitude'];
 
 if (isset($_POST["submit"])) {
+  csrf_check();
   // A field left empty keeps its current value
   $keep = function ($field, $current) {
     $value = isset($_POST[$field]) ? trim($_POST[$field]) : '';
@@ -135,7 +128,7 @@ if (isset($_POST["submit"])) {
           </div>
           <div class="col-md-12">
     
-            <form action="#" method="post">
+            <form action="#" method="post"><?php echo csrf_field(); ?>
     
               <div class="p-6 p-lg-5 ">
                 <div class="form-group row">
