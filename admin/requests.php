@@ -10,18 +10,22 @@ if (!isset($_SESSION['id_admin'])) {
 
 <?php 
          if (isset($_POST['valide'])){
-            $id = $_POST['id'];
-            $select= "UPDATE pharmacien SET état = 'validé' WHERE id='$id' ";
-            $resuLt=mysqli_query($conn,$select);
+            $id = (int) $_POST['id'];
+            $stmt = mysqli_prepare($conn, "UPDATE pharmacien SET état = 'validé' WHERE id = ?");
+            mysqli_stmt_bind_param($stmt, "i", $id);
+            mysqli_stmt_execute($stmt);
 
             header("Location:pharmacists.php?msgg=Le Pharmacien est validé");
-            
+            exit;
          } 
          if (isset($_POST['supprimer'])){
-          $id = $_POST['id'];
-          $select= "DELETE FROM pharmacien WHERE id='$id' ";
-          $resut=mysqli_query($conn,$select);
+          // Only pending requests can be deleted from this page
+          $id = (int) $_POST['id'];
+          $stmt = mysqli_prepare($conn, "DELETE FROM pharmacien WHERE id = ? AND état = 'en attente'");
+          mysqli_stmt_bind_param($stmt, "i", $id);
+          mysqli_stmt_execute($stmt);
           header("Location:requests.php?msg=Suppression terminée");
+          exit;
          } 
         ?>
 

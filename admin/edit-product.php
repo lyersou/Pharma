@@ -5,49 +5,46 @@ if (!isset($_SESSION['id_admin'])) {
   exit;
 }
 
-$id = $_GET['modifier'];
+$id = isset($_GET['modifier']) ? (int) $_GET['modifier'] : 0;
 if (isset($_POST['Modifier'])) {
   $nom = $_POST['name'];
-  $id_cat = $_POST['categorie'];
+  $id_cat = (int) $_POST['categorie'];
   $desc = $_POST['desc'];
   $prix = $_POST['prix'];
   $type = $_POST['type'];
-  $desc = mysqli_real_escape_string($conn, $desc);
-  $nom = mysqli_real_escape_string($conn, $nom);
 
-  // Check if a new image file is uploaded
-  if ($_FILES['image']['name']) {
-    $image = $_FILES['image']['name'];
-    $image_tmp_name = $_FILES['image']['tmp_name'];
-    $image_folder = '../assets/images/';
-    $image_path = $image_folder . $image;
-
-    // Move the uploaded image to the 'images' folder
-    move_uploaded_file($image_tmp_name, $image_path);
-  } else {
-    // No new image uploaded, retrieve the existing image from the database
-    $query = "SELECT img FROM produit WHERE id_prod = '$id'";
-    $result = mysqli_query($conn, $query);
-    $row = mysqli_fetch_assoc($result);
-    $image = $row['img'];
-  }
-
-  $duplicate = mysqli_query($conn, " SELECT * FROM `produit` WHERE `nom_prod` = '$nom' ");
-
-  if(mysqli_num_rows($duplicate)>0){
+  // Another product with the same name? (the product itself does not count)
+  $duplicate = mysqli_prepare($conn, "SELECT id_prod FROM `produit` WHERE `nom_prod` = ? AND id_prod != ?");
+  mysqli_stmt_bind_param($duplicate, "si", $nom, $id);
+  mysqli_stmt_execute($duplicate);
+  mysqli_stmt_store_result($duplicate);
+  if (mysqli_stmt_num_rows($duplicate) > 0) {
     header("Location: products.php?msg=Le nom du produit existe déjà.");
+    exit;
   }
-    else{
 
-      $select = "UPDATE produit SET nom_prod='$nom', id_cat='$id_cat', description_prod='$desc', prix_prod='$prix', type_prod='$type', img='$image' WHERE id_prod='$id'";
-
-      $result = mysqli_query($conn, $select);
-      
-      header("Location: products.php?pd=Modification Terminée");
-      exit();
-
+  if (!empty($_FILES['image']['name'])) {
+    // A new image was uploaded
+    $image = save_uploaded_image($_FILES['image']);
+    if ($image === null) {
+      header("Location: products.php?msg=Image invalide (jpg, png, gif ou webp)");
+      exit;
     }
-  
+  } else {
+    // No new image: keep the current one
+    $stmt = mysqli_prepare($conn, "SELECT img FROM produit WHERE id_prod = ?");
+    mysqli_stmt_bind_param($stmt, "i", $id);
+    mysqli_stmt_execute($stmt);
+    $current = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    $image = $current ? $current['img'] : '';
+  }
+
+  $stmt = mysqli_prepare($conn, "UPDATE produit SET nom_prod = ?, id_cat = ?, description_prod = ?, prix_prod = ?, type_prod = ?, img = ? WHERE id_prod = ?");
+  mysqli_stmt_bind_param($stmt, "sissssi", $nom, $id_cat, $desc, $prix, $type, $image, $id);
+  mysqli_stmt_execute($stmt);
+
+  header("Location: products.php?pd=Modification Terminée");
+  exit;
 }
 
 include_once("./includes/top.php");
@@ -67,7 +64,7 @@ include_once("./includes/navbar.php");
 
   <!-- Edit Product Modal start -->
   <?php
-  $query = "SELECT * FROM produit JOIN categorie ON produit.id_cat = categorie.id_cat WHERE id_prod = '$id'";
+  $query = "SELECT * FROM produit JOIN categorie ON produit.id_cat = categorie.id_cat WHERE id_prod = $id";
   $result = mysqli_query($conn, $query);
   $row = mysqli_fetch_assoc($result);
   ?>
@@ -128,7 +125,7 @@ include_once("./includes/navbar.php");
           
             <img src="../assets/images/<?php echo h($row['img']); ?>" alt="<?php echo h($row['img']); ?>" style="width: 200px;">
           
-          <input type="file" name="image" class="form-control" accept="image/jpg,image/png,image/svg">
+          <input type="file" name="image" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp">
         </div>
       </div>
       <br>

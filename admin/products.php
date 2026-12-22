@@ -12,21 +12,28 @@ if (isset($_POST['Ajouter'])) {
   $desc = $_POST['desc'];
   $prix = $_POST['prix'];
   $type = $_POST['type'];
-  $image = $_FILES['image']['name'];
-  $image_tmp_name = $_FILES['image']['tmp_name'];
-  $image_folder = '../assets/images/' . $image;
+  $id_cat = (int) $id_cat;
 
-  $desc = mysqli_real_escape_string($conn, $desc); // Escape the description to prevent SQL injection
-  $nom = mysqli_real_escape_string($conn, $nom); // Escape the description to prevent SQL injection
-
-  $dup = mysqli_query($conn, "SELECT * FROM `produit` WHERE `nom_prod` = '$nom'");
-  if (mysqli_num_rows($dup) > 0) {
+  $dup = mysqli_prepare($conn, "SELECT id_prod FROM `produit` WHERE `nom_prod` = ?");
+  mysqli_stmt_bind_param($dup, "s", $nom);
+  mysqli_stmt_execute($dup);
+  mysqli_stmt_store_result($dup);
+  if (mysqli_stmt_num_rows($dup) > 0) {
     header("location: products.php?m=Nom produit déjà pris");
-  } else {
-    $sqlInsertProduit = "INSERT INTO produit (nom_prod, id_cat, description_prod, prix_prod, type_prod, img, produit_activé) VALUES ('$nom', '$id_cat', '$desc', '$prix', '$type', '$image', '1')";
-    $result = mysqli_query($conn, $sqlInsertProduit);
-    header("location: products.php?ms=Nouveau produit ajouté avec succès");
+    exit;
   }
+
+  $image = save_uploaded_image($_FILES['image']);
+  if ($image === null) {
+    header("location: products.php?m=Image invalide (jpg, png, gif ou webp)");
+    exit;
+  }
+
+  $stmt = mysqli_prepare($conn, "INSERT INTO produit (nom_prod, id_cat, description_prod, prix_prod, type_prod, img, produit_activé) VALUES (?, ?, ?, ?, ?, ?, '1')");
+  mysqli_stmt_bind_param($stmt, "sissss", $nom, $id_cat, $desc, $prix, $type, $image);
+  mysqli_stmt_execute($stmt);
+  header("location: products.php?ms=Nouveau produit ajouté avec succès");
+  exit;
 }
 
 ?>
@@ -231,7 +238,7 @@ if (isset($_GET['msg'])){
             <div class="col-12">
               <div class="form-group">
                 <label>Produit Image</label>
-                <input type="file" name="image" class="form-control" required value=''>
+                <input type="file" name="image" class="form-control" required accept="image/jpeg,image/png,image/gif,image/webp">
               </div>
             </div>
           </div>

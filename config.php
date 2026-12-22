@@ -31,6 +31,27 @@ if (!function_exists('h')) {
         }
         return false;
     }
+
+    // Save an uploaded product image in assets/images and return its new file
+    // name, or null when there is no file or it is not a real image.
+    // Only jpg, png, gif and webp are kept, under a new name the uploader cannot choose.
+    function save_uploaded_image($file)
+    {
+        if (empty($file['name']) || $file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
+            return null;
+        }
+        $types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif', IMAGETYPE_WEBP => 'webp'];
+        $info = @getimagesize($file['tmp_name']);
+        if (!$info || !isset($types[$info[2]])) {
+            return null;
+        }
+        $base = strtolower(preg_replace('/[^A-Za-z0-9-]+/', '-', pathinfo($file['name'], PATHINFO_FILENAME)));
+        $name = trim($base, '-') . '-' . bin2hex(random_bytes(4)) . '.' . $types[$info[2]];
+        if (!move_uploaded_file($file['tmp_name'], __DIR__ . '/assets/images/' . $name)) {
+            return null;
+        }
+        return $name;
+    }
 }
 
 
