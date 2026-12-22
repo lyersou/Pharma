@@ -15,6 +15,8 @@ include  '../config.php';
 
   if($row){
     session_regenerate_id(true);
+    // New CSRF token too: one known before login must not protect this session
+    unset($_SESSION['csrf']);
     $_SESSION["id"] = $row["id"];
     $_SESSION["pw_pharmacien"] = password_fingerprint($row["password"]);
     header("Location: dashboard.php");

@@ -16,6 +16,8 @@ if(!empty($_SESSION["id_admin"])){
   $row = try_login($conn, 'admin', $username, $password, $blocked);
   if($row){
     session_regenerate_id(true);
+    // New CSRF token too: one known before login must not protect this session
+    unset($_SESSION['csrf']);
     $_SESSION["id_admin"] = $row["id_admin"];
     $_SESSION["pw_admin"] = password_fingerprint($row["password"]);
     header("Location:index.php");
