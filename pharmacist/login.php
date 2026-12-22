@@ -31,8 +31,9 @@ include  '../config.php';
   }
 }
 
-// Coming from a successful sign-up
-if (isset($_GET['inscrit'])) {
+// Coming from a successful sign-up (not after a login attempt, whose error
+// must stay visible: the form posts back to this same URL)
+if (empty($alert) && isset($_GET['inscrit'])) {
   $alert = js_alert("Inscription réussie. Votre compte doit être validé par l'administrateur avant de pouvoir vous connecter.");
 }
 
