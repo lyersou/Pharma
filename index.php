@@ -152,7 +152,7 @@ if (isset($_POST['submit'])) {
           <div class="sect-contenu">
             <?php
               // Query the database
-              $sql = "SELECT * FROM produit WHERE produit_activé='1'";
+              $sql = "SELECT * FROM produit WHERE produit_activé='1' ORDER BY id_prod LIMIT 3";
               $result = mysqli_query($conn, $sql);
 
               // Display the product information on the webpage
@@ -205,7 +205,7 @@ if (isset($_POST['submit'])) {
           <div class="sect-contenu">
             <?php
             // Query the database
-              $sql = "SELECT * FROM pharmacien WHERE état = 'validé'AND pharmacie_activé='1'";
+              $sql = "SELECT * FROM pharmacien WHERE état = 'validé' AND pharmacie_activé='1' ORDER BY id LIMIT 3";
               $result = mysqli_query($conn, $sql);
 
               // Display the product information on the webpage

@@ -117,7 +117,7 @@ $offset = ($currentPage - 1) * $itemsPerPage;
           <div class="sect-contenu">
 
             <?php
-$sql = "SELECT * FROM produit WHERE produit_activé='1' LIMIT $itemsPerPage OFFSET $offset ";
+$sql = "SELECT * FROM produit WHERE produit_activé='1' ORDER BY id_prod LIMIT $itemsPerPage OFFSET $offset";
 $result = mysqli_query($conn, $sql);
 
             if (mysqli_num_rows($result) > 0) {

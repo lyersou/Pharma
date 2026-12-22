@@ -127,7 +127,7 @@ $offset = ($currentPage - 1) * $itemsPerPage;
           <?php
             
               // Query the database with pagination
-$sql = "SELECT * FROM pharmacien WHERE pharmacie_activé='1' AND état='validé' LIMIT $itemsPerPage OFFSET $offset";
+$sql = "SELECT * FROM pharmacien WHERE pharmacie_activé='1' AND état='validé' ORDER BY id LIMIT $itemsPerPage OFFSET $offset";
 $result = mysqli_query($conn, $sql);
 
               // Display the product information on the webpage
