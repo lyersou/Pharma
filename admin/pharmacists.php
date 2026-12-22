@@ -52,14 +52,13 @@ echo'
               <th>Action</th>
             </tr>
           </thead>
+          <tbody>
           <?php 
           $query= "SELECT * FROM pharmacien WHERE état = 'validé' ";
 
           $result = mysqli_query($conn,$query);
 
           while ($row = mysqli_fetch_array($result )) { ?>
-          
-          <tbody>
             <tr>
               
               <td><?php echo h($row['nom']); ?></td>

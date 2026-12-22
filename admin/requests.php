@@ -77,6 +77,7 @@ if (isset($_GET['msg'])){
               <th>Action</th>
             </tr>
           </thead>
+          <tbody>
           <?php 
           $query= "SELECT * FROM pharmacien WHERE état = 'en attente' ORDER BY id ASC";
 
@@ -89,8 +90,6 @@ if (isset($_GET['msg'])){
           }else{         
 
                     while ($row = mysqli_fetch_array($result)) { ?>
-                          
-                          <tbody>
                             <tr> 
                               <td><?php echo h($row['nom']); ?></td>
                               <td><?php echo h($row['prenom']); ?></td>
@@ -110,11 +109,11 @@ if (isset($_GET['msg'])){
                                 </form>                
                               </td>
                             </tr>
-                          </tbody>
                           <?php 
                           }
           }
           ?>
+          </tbody>
         </table>
       </div>
       

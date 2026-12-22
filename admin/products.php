@@ -138,6 +138,7 @@ if (isset($_GET['msg'])){
             <th>Action</th>
           </tr>
         </thead>
+        <tbody>
         <?php
         $query = "SELECT * FROM produit JOIN categorie ON produit.id_cat = categorie.id_cat";
         $result = mysqli_query($conn, $query);
@@ -146,7 +147,6 @@ if (isset($_GET['msg'])){
 
 
         ?>
-          <tbody>
             <tr>
               <td><?php echo h($row['nom_prod']); ?></td>
               <td><?php echo '<img src="../assets/images/' . h($row["img"]) . '" alt="Image" width="170" height="150">' ?></td>
