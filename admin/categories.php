@@ -1,10 +1,8 @@
 <?php /* Author: Ilyes Ouarem */
 include  '../config.php'; 
 
-if (!isset($_SESSION['id_admin'])) {
-  header('Location: login.php');
-  exit;
-}
+// Logged-in admin only (see current_admin() in config.php)
+$admin = current_admin($conn);
 ?>
 
 

@@ -11,14 +11,18 @@ if (isset($_GET['page'])) {
   $currentPage = 1;
 }
 
-// Calculate the offset for the database query
-$offset = ($currentPage - 1) * $itemsPerPage;
 
 
 
 // Count the total number of products
 $totalProducts = mysqli_num_rows(mysqli_query($conn, "SELECT id FROM pharmacien WHERE pharmacie_activé='1' AND état='validé'"));
 $totalPages = ceil($totalProducts / $itemsPerPage);
+
+// Stay within the existing pages (a huge ?page= number would overflow the offset)
+$currentPage = min($currentPage, max(1, (int) $totalPages));
+
+// Calculate the offset for the database query
+$offset = ($currentPage - 1) * $itemsPerPage;
 
 ?>
 

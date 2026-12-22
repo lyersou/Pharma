@@ -1,18 +1,26 @@
 <?php /* Author: Ilyes Ouarem */
 include '../config.php';
-if (!isset($_SESSION['id_admin'])) {
-  header('Location: login.php');
-  exit;
-}
+// Logged-in admin only (see current_admin() in config.php)
+$admin = current_admin($conn);
 
 $id = isset($_GET['modifier']) ? (int) $_GET['modifier'] : 0;
+
+// The product must exist, both to show the form and to save it
+$stmt = mysqli_prepare($conn, "SELECT id_prod FROM produit WHERE id_prod = ?");
+mysqli_stmt_bind_param($stmt, "i", $id);
+mysqli_stmt_execute($stmt);
+mysqli_stmt_store_result($stmt);
+if (mysqli_stmt_num_rows($stmt) === 0) {
+  header("Location: products.php?msg=" . urlencode("Ce produit n'existe pas"));
+  exit;
+}
 if (isset($_POST['Modifier'])) {
   csrf_check();
-  $nom = $_POST['name'];
-  $id_cat = (int) $_POST['categorie'];
-  $desc = $_POST['desc'];
-  $prix = $_POST['prix'];
-  $type = $_POST['type'];
+  $nom = post_string('name');
+  $id_cat = (int) post_string('categorie');
+  $desc = post_string('desc');
+  $prix = post_string('prix');
+  $type = post_string('type');
 
   // Check every field before anything is saved
   $error = product_form_error($conn, $nom, $id_cat, $desc, $prix, $type);

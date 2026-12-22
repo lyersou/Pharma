@@ -1,17 +1,14 @@
 <?php /* Author: Ilyes Ouarem */
 include '../config.php';
 
-// Check if the admin is logged in; redirect to login page if not
-if (!isset($_SESSION['id_admin'])) {
-    header('Location: login.php');
-    exit;
-}
+// Logged-in admin only (see current_admin() in config.php)
+$admin = current_admin($conn);
 
 if (isset($_POST["Modifier"])) {
     csrf_check();
     $id = (int) $_POST["id_admin"];
-    $nom = isset($_POST['nom']) ? trim((string) $_POST['nom']) : '';
-    $pass = isset($_POST['password']) ? (string) $_POST['password'] : '';
+    $nom = trim(post_string('nom'));
+    $pass = post_string('password');
 
     // The username must be filled in, storable and not used by another admin
     $error = null;
@@ -29,6 +26,11 @@ if (isset($_POST["Modifier"])) {
     if ($error === null && $pass !== '' && strlen($pass) < 8) {
         $error = 'Le mot de passe doit contenir au moins 8 caractères';
     }
+    // Changing a password needs the logged-in admin's own current password,
+    // so a session left open cannot be used to take over an account
+    if ($error === null && $pass !== '' && !check_password(post_string('current_password'), $admin['password'])) {
+        $error = 'Votre mot de passe actuel est incorrect';
+    }
     if ($error !== null) {
         header("Location:index.php?msg=" . urlencode($error));
         exit;
@@ -43,7 +45,20 @@ if (isset($_POST["Modifier"])) {
         $stmt = mysqli_prepare($conn, "UPDATE `admin` SET `username` = ?, `password` = ? WHERE id_admin = ?");
         mysqli_stmt_bind_param($stmt, "ssi", $nom, $hash, $id);
     }
-    mysqli_stmt_execute($stmt);
+    try {
+        $saved = mysqli_stmt_execute($stmt);
+    } catch (mysqli_sql_exception $e) {
+        $saved = false; // e.g. the username was taken at the same moment
+    }
+    if (!$saved) {
+        header("Location:index.php?msg=" . urlencode("La modification a échoué (nom d'utilisateur déjà pris ?)"));
+        exit;
+    }
+    if ($pass !== '' && $id === (int) $admin['id_admin']) {
+        // The admin changed their own password: keep this session, end the others
+        session_regenerate_id(true);
+        $_SESSION['pw'] = password_fingerprint($hash);
+    }
     header("Location:index.php?msg=Modification Terminée");
     exit;
 }
@@ -59,7 +74,7 @@ include "./includes/navbar.php";
 
         <?php if (isset($_GET['msg'])) : ?>
             <div class="alert alert-primary alert-dismissible fade show" role="alert">
-                <?php echo h($_GET['msg']); ?>
+                <?php echo h(get_string('msg')); ?>
                 <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -120,7 +135,13 @@ include "./includes/navbar.php";
                                 <div class="col-12">
                                     <div class="form-group">
                                         <label>Password</label>
-                                        <input type="password" name="password" class="form-control" placeholder="Laisser vide pour ne pas changer">
+                                        <input type="password" name="password" class="form-control" placeholder="Laisser vide pour ne pas changer" autocomplete="new-password">
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label>Votre mot de passe actuel</label>
+                                        <input type="password" name="current_password" class="form-control" placeholder="Obligatoire pour changer un mot de passe" autocomplete="current-password">
                                     </div>
                                 </div>
                             </div>

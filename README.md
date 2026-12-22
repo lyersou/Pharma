@@ -110,9 +110,9 @@ Launch WampServer and wait until its tray icon is **green** (all services runnin
 2. Create a new database named **`pharmaa`** (collation `utf8mb4_general_ci` or the default).
 3. Select it, open the **Import** tab, choose `database/pharmaa.sql`, then click **Import**.
 
-This creates the 5 tables and fills them with sample data (categories, products, pharmacies and accounts).
+This creates the 6 tables and fills them with sample data (categories, products, pharmacies and accounts).
 
-> Already imported an older copy of `pharmaa.sql`? Its pharmacies have latitude and longitude swapped. Run `database/fix-coordinates.sql` in the **SQL** tab of the `pharmaa` database (it only changes swapped rows, so it is safe to run again), or import `pharmaa.sql` again.
+> Already imported an older copy of `pharmaa.sql`? Run `database/upgrade.sql` in the **SQL** tab of the `pharmaa` database, or import `pharmaa.sql` again. The upgrade swaps back the reversed pharmacy coordinates, fixes product prices written with a comma, adds the `login_attempts` table and makes usernames and emails unique. It only changes what is still out of date, so it is safe to run again.
 
 ### Step 4 – Check the database connection
 The connection is set in [`config.php`](config.php):
@@ -238,7 +238,7 @@ pharma-finder/
 │
 ├── database/
 │   ├── pharmaa.sql           MySQL dump: structure + sample data
-│   └── fix-coordinates.sql   One-time fix for databases imported before the coordinates were corrected
+│   └── upgrade.sql           Brings a database imported from an older pharmaa.sql up to date
 │
 └── docs/
     ├── diagrams/             UML diagrams (original images)
@@ -292,7 +292,7 @@ flowchart LR
 
 ## 8. Database
 
-Database name: **`pharmaa`** – 5 tables. File: [`database/pharmaa.sql`](database/pharmaa.sql).
+Database name: **`pharmaa`** – 6 tables. File: [`database/pharmaa.sql`](database/pharmaa.sql).
 
 The database and the PHP code keep their original **French** names (renaming them would mean changing the code). Use this table to translate:
 
@@ -303,6 +303,7 @@ The database and the PHP code keep their original **French** names (renaming the
 | **Product** | `produit` | Medicines and products (each belongs to one category) |
 | **Pharmacist** | `pharmacien` | Pharmacists and their pharmacy (name, address, GPS position, status) |
 | **Product in pharmacy** (stock) | `produit_dans_pharmacie` | Which pharmacy sells which product, and the quantity in stock |
+| **Login attempts** | `login_attempts` | Recent failed logins, to slow down password guessing (technical table, not shown in the diagrams) |
 
 <details>
 <summary><b>Column names glossary (French → English)</b></summary>
@@ -541,7 +542,7 @@ classDiagram
 - A **Product** belongs to exactly one **Category**; a category has 0 or more products.
 - A **Pharmacist** sells many products and a product is sold by many pharmacists (many-to-many). In the original diagram this is an association class; here it is drawn as **ProductInPharmacy**, which links one product to one pharmacist and stores the available quantity.
 - **Administrator** is independent: it only holds the login.
-- In the database this becomes the 5 tables of [section 8](#8-database) (see the name mapping there).
+- In the database this becomes the tables of [section 8](#8-database) (see the name mapping there).
 
 ### 9.4 System sequence diagrams
 

@@ -4,6 +4,15 @@
 if(!isset($_SESSION))
 
 {
+    // Session cookie: not readable by scripts (HttpOnly), not sent by other
+    // websites' forms (SameSite), and only over HTTPS when the site uses it
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    ]);
     session_start();
 }
 $conn = mysqli_connect($servername='localhost:3307', 'root', $password='',$db='pharmaa');
@@ -30,6 +39,150 @@ if (!function_exists('h')) {
             return true;
         }
         return false;
+    }
+
+    // A text value from the request: '' when it is missing or not a string
+    // (a crafted request can send an array, as in name[]=x)
+    function post_string($name)
+    {
+        return (isset($_POST[$name]) && is_string($_POST[$name])) ? $_POST[$name] : '';
+    }
+
+    function get_string($name)
+    {
+        return (isset($_GET[$name]) && is_string($_GET[$name])) ? $_GET[$name] : '';
+    }
+
+    // A short fingerprint of the stored password hash, kept in the session at
+    // login. When the password changes, the fingerprint no longer matches and
+    // every other open session of that account is logged out.
+    function password_fingerprint($hash)
+    {
+        return substr(hash('sha256', (string) $hash), 0, 32);
+    }
+
+    // Run a query on the login_attempts table. Returns the executed statement,
+    // or null when it fails (for example on a database that was not upgraded
+    // yet and has no login_attempts table): login limiting is then skipped,
+    // logging in still works.
+    function login_attempts_query($conn, $sql, $types, ...$params)
+    {
+        try {
+            $stmt = mysqli_prepare($conn, $sql);
+            if (!$stmt) {
+                return null;
+            }
+            mysqli_stmt_bind_param($stmt, $types, ...$params);
+            return mysqli_stmt_execute($stmt) ? $stmt : null;
+        } catch (mysqli_sql_exception $e) {
+            return null;
+        }
+    }
+
+    // Keys and limits for failed logins within 15 minutes: 5 for one username
+    // from one address, 30 for one address whatever the username
+    function login_limits($type, $username)
+    {
+        $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+        return [
+            hash('sha256', 'user|' . $type . '|' . strtolower($username) . '|' . $ip) => 5,
+            hash('sha256', 'ip|' . $ip) => 30,
+        ];
+    }
+
+    // Log in an admin ($type 'admin') or a validated, active pharmacist ($type
+    // 'pharmacien'). Returns the account's row, or null for any failure, so
+    // the page shows one message whether the username exists or not.
+    // Sets $blocked when there were too many failed attempts.
+    function try_login($conn, $type, $username, $password, &$blocked = false)
+    {
+        $blocked = false;
+        $window = time() - 900;
+        $limits = login_limits($type, $username);
+        foreach ($limits as $key => $limit) {
+            $stmt = login_attempts_query($conn, "SELECT attempts FROM login_attempts WHERE attempt_key = ? AND first_attempt > ?", "si", $key, $window);
+            $attempt = $stmt ? mysqli_fetch_assoc(mysqli_stmt_get_result($stmt)) : null;
+            if ($attempt && $attempt['attempts'] >= $limit) {
+                $blocked = true;
+                return null;
+            }
+        }
+
+        if ($type === 'admin') {
+            $stmt = mysqli_prepare($conn, "SELECT * FROM `admin` WHERE username = ?");
+        } else {
+            $stmt = mysqli_prepare($conn, "SELECT * FROM `pharmacien` WHERE username = ? AND pharmacie_activé = '1' AND état = 'validé'");
+        }
+        mysqli_stmt_bind_param($stmt, "s", $username);
+        mysqli_stmt_execute($stmt);
+        $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+
+        if (!$row) {
+            // Same work as a real check, so the response time does not reveal
+            // whether the username exists
+            password_hash($password, PASSWORD_DEFAULT);
+        } elseif (check_password($password, $row['password'], $needsRehash)) {
+            if ($needsRehash) {
+                $row['password'] = password_hash($password, PASSWORD_DEFAULT);
+                if ($type === 'admin') {
+                    $up = mysqli_prepare($conn, "UPDATE `admin` SET password = ? WHERE id_admin = ?");
+                    mysqli_stmt_bind_param($up, "si", $row['password'], $row['id_admin']);
+                } else {
+                    $up = mysqli_prepare($conn, "UPDATE `pharmacien` SET password = ? WHERE id = ?");
+                    mysqli_stmt_bind_param($up, "si", $row['password'], $row['id']);
+                }
+                mysqli_stmt_execute($up);
+            }
+            // Success: forget this username's failed attempts
+            reset($limits);
+            login_attempts_query($conn, "DELETE FROM login_attempts WHERE attempt_key = ?", "s", key($limits));
+            return $row;
+        }
+
+        // Failure: count it (the count restarts after 15 minutes)
+        $now = time();
+        foreach ($limits as $key => $limit) {
+            login_attempts_query($conn,
+                "INSERT INTO login_attempts (attempt_key, attempts, first_attempt) VALUES (?, 1, ?)
+                 ON DUPLICATE KEY UPDATE
+                   attempts = IF(first_attempt <= ?, 1, attempts + 1),
+                   first_attempt = IF(first_attempt <= ?, ?, first_attempt)",
+                "siiii", $key, $now, $window, $window, $now);
+        }
+        return null;
+    }
+
+    // Return the logged-in admin's row. A visitor who is not logged in, or
+    // whose password changed since they logged in, is sent to the login page.
+    // For pages in the admin/ folder.
+    function current_admin($conn)
+    {
+        $row = null;
+        if (!empty($_SESSION['id_admin'])) {
+            $id = (int) $_SESSION['id_admin'];
+            $stmt = mysqli_prepare($conn, "SELECT * FROM `admin` WHERE id_admin = ?");
+            mysqli_stmt_bind_param($stmt, "i", $id);
+            mysqli_stmt_execute($stmt);
+            $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+        }
+        if (!$row || empty($_SESSION['pw']) || !hash_equals(password_fingerprint($row['password']), $_SESSION['pw'])) {
+            unset($_SESSION['id_admin'], $_SESSION['login'], $_SESSION['pw']);
+            header('Location: login.php');
+            exit;
+        }
+        return $row;
+    }
+
+    // Active products whose name contains $term, without case. % and _ in the
+    // term are searched as plain characters, not as LIKE wildcards.
+    function search_products($conn, $term)
+    {
+        $lower = function_exists('mb_strtolower') ? mb_strtolower($term, 'UTF-8') : strtolower($term);
+        $pattern = '%' . addcslashes($lower, '\\%_') . '%';
+        $stmt = mysqli_prepare($conn, "SELECT * FROM produit WHERE produit_activé='1' AND LOWER(nom_prod) LIKE ?");
+        mysqli_stmt_bind_param($stmt, "s", $pattern);
+        mysqli_stmt_execute($stmt);
+        return mysqli_stmt_get_result($stmt);
     }
 
     // A <script> that shows a message in a browser alert. The message is
@@ -83,8 +236,13 @@ if (!function_exists('h')) {
         }
 
         // Username and email must not belong to another pharmacist
-        foreach (['username' => "Ce nom d'utilisateur est déjà pris", 'email' => 'Cet email est déjà utilisé'] as $column => $message) {
-            $stmt = mysqli_prepare($conn, "SELECT id FROM `pharmacien` WHERE `$column` = ? AND id != ?");
+        // (emails are compared without case: A@x.com is the same as a@x.com)
+        $checks = [
+            'username' => ["`username` = ?", "Ce nom d'utilisateur est déjà pris"],
+            'email' => ["LOWER(`email`) = LOWER(?)", 'Cet email est déjà utilisé'],
+        ];
+        foreach ($checks as $column => list($condition, $message)) {
+            $stmt = mysqli_prepare($conn, "SELECT id FROM `pharmacien` WHERE $condition AND id != ?");
             mysqli_stmt_bind_param($stmt, "si", $f[$column], $id);
             mysqli_stmt_execute($stmt);
             mysqli_stmt_store_result($stmt);
@@ -115,7 +273,7 @@ if (!function_exists('h')) {
     // Stop the request when its token is missing or wrong
     function csrf_check()
     {
-        $sent = isset($_POST['csrf']) ? (string) $_POST['csrf'] : '';
+        $sent = post_string('csrf');
         if (empty($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'], $sent)) {
             http_response_code(400);
             exit('Requête invalide : rechargez la page et réessayez.');
@@ -123,7 +281,8 @@ if (!function_exists('h')) {
     }
 
     // Return the logged-in pharmacist's row. A visitor who is not logged in, or
-    // whose account the admin has since deactivated, is sent to the login page.
+    // whose account the admin has since deactivated, or whose password changed
+    // since they logged in, is sent to the login page.
     // For pages in the pharmacist/ folder.
     function current_pharmacist($conn)
     {
@@ -135,8 +294,8 @@ if (!function_exists('h')) {
             mysqli_stmt_execute($stmt);
             $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
         }
-        if (!$row) {
-            unset($_SESSION['id'], $_SESSION['login']);
+        if (!$row || empty($_SESSION['pw']) || !hash_equals(password_fingerprint($row['password']), $_SESSION['pw'])) {
+            unset($_SESSION['id'], $_SESSION['login'], $_SESSION['pw']);
             header('Location: login.php');
             exit;
         }

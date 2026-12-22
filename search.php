@@ -1,7 +1,11 @@
 <?php /* Author: Ilyes Ouarem */
 include 'config.php';
-$term = $_GET['term'];
-// Query the database
+$term = trim(get_string('term'));
+if ($term === '') {
+  // Nothing to search for
+  header("Location: index.php");
+  exit;
+}
 
 ?>
 
@@ -108,8 +112,7 @@ $term = $_GET['term'];
            
             
          // Query the database
-          $sql = "SELECT * FROM produit WHERE produit_activé='1' AND LOWER(nom_prod) LIKE '%" . mysqli_real_escape_string($conn, strtolower($term)) . "%'";
-          $result = mysqli_query($conn, $sql);
+          $result = search_products($conn, $term);
 
           
 

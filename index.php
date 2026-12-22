@@ -2,17 +2,12 @@
 include 'config.php';
 
 if (isset($_POST['submit'])) {
-  $term = $_POST['term'];
+  $term = trim(post_string('term'));
 
-  // Perform a case-insensitive database query to check if the search term exists in the database
-  $query = "SELECT * FROM produit WHERE produit_activé='1' AND LOWER(nom_prod) LIKE '%" . mysqli_real_escape_string($conn, strtolower($term)) . "%'";
-  $result = mysqli_query($conn, $query);
+  // Case-insensitive search among the active products
+  $result = $term === '' ? false : search_products($conn, $term);
 
-  if ($result === false) {
-    die("Query failed: " . mysqli_error($conn));
-  }
-
-  if (mysqli_num_rows($result) > 0) {
+  if ($result && mysqli_num_rows($result) > 0) {
     // The search term exists in the database
     // Redirect to the search results page or perform any desired action
     header("Location: search.php?term=" . urlencode($term));

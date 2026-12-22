@@ -6,15 +6,16 @@ if(!empty($_SESSION["id"])){
 if (isset($_POST["submit"])){
   csrf_check();
   $post = function ($field) {
-    return isset($_POST[$field]) ? trim((string) $_POST[$field]) : '';
+    return trim(post_string($field));
   };
   $username = $post('username');
-  $password = isset($_POST['password']) ? (string) $_POST['password'] : '';
-  $confirmpassword = isset($_POST['cpassword']) ? (string) $_POST['cpassword'] : '';
+  $password = post_string('password');
+  $confirmpassword = post_string('cpassword');
   $nom = $post('nom');
   $prenom = $post('prenom');
   $address = $post('adresse');
-  $email = $post('email');
+  // Emails are saved in lowercase, so A@x.com and a@x.com count as the same
+  $email = strtolower($post('email'));
   $num_tele = $post('num_tel');
   $nomph = $post('nomph');
   // Accept a comma as decimal separator (36,0786)
@@ -48,7 +49,7 @@ if (isset($_POST["submit"])){
       header("Location: login.php?inscrit=1");
       exit;
     }
-    echo js_alert("L'inscription a échoué, veuillez réessayer.");
+    echo js_alert("L'inscription a échoué (nom d'utilisateur ou email déjà utilisé ?), veuillez réessayer.");
   }
 }
  ?>

@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS `admin` (
   `id_admin` int NOT NULL AUTO_INCREMENT,
   `username` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NOT NULL,
   `password` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NOT NULL,
-  PRIMARY KEY (`id_admin`)
+  PRIMARY KEY (`id_admin`),
+  UNIQUE KEY `uniq_admin_username` (`username`)
 ) ENGINE=MyISAM AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_bin;
 
 --
@@ -41,6 +42,21 @@ CREATE TABLE IF NOT EXISTS `admin` (
 
 INSERT INTO `admin` (`id_admin`, `username`, `password`) VALUES
 (1, 'pharma_admin', 'Admin#Demo2023');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `login_attempts`
+-- (failed logins, to slow down password guessing: see try_login() in config.php)
+--
+
+DROP TABLE IF EXISTS `login_attempts`;
+CREATE TABLE IF NOT EXISTS `login_attempts` (
+  `attempt_key` char(64) NOT NULL,
+  `attempts` int NOT NULL,
+  `first_attempt` int NOT NULL,
+  PRIMARY KEY (`attempt_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_bin;
 
 -- --------------------------------------------------------
 
@@ -87,7 +103,9 @@ CREATE TABLE IF NOT EXISTS `pharmacien` (
   `longitude` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NOT NULL,
   `latitude` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NOT NULL,
   `état` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NOT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_pharmacien_username` (`username`),
+  UNIQUE KEY `uniq_pharmacien_email` (`email`)
 ) ENGINE=InnoDB AUTO_INCREMENT=34 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_bin;
 
 --
@@ -139,7 +157,7 @@ INSERT INTO `produit` (`id_prod`, `id_cat`, `nom_prod`, `prix_prod`, `descriptio
 (6, 2, 'ZENALIA', '892.00', 'ZÉNALIA, comprimé sublingual est un médicament homéopathique traditionnellement utilisé en cas de trac, d’appréhension, d’anxiété (tremblements, diarrhée, sommeil agité, palpitations émotionnelles).', 'zenalia.jpg', 'Médicament', 1),
 (7, 3, 'ARTHRODONT 1%', '740.00', 'Ce médicament est préconisé pour soulager les douleurs dues à certaines maladies des gencives et aux blessures par prothèse.', 'arthrodont.jpg', 'Médicament', 1),
 (8, 3, 'ELUDRILPRO', '1400.00', 'Ce médicament est une association de 2 antiseptiques (le digluconate de chlorhexidine et le chlorobutanol hémihydraté) qui agit en luttant contre les bactéries présentes sur les dents (plaque dentaire) et dans la bouche.\r\n\r\nEn limitant le développement de la plaque bactérienne, il permet aussi de réduire l\'inflammation gingivale.\r\n\r\nCe médicament est utilisé comme traitement local d\'appoint des infections de la bouche (gingivites, légers saignements) ainsi que lors de soins post-opératoires en odontostomatologie.\r\n\r\nCette situation se produit :\r\n\r\n· si vous souffrez d\'une pathologie buccale,\r\n\r\n· après une opération bucco-dentaire.\r\n\r\nCe médicament est réservé aux adultes et enfants de plus de 6 ans.\r\n\r\nVous devez vous adresser à votre médecin si vous ne ressentez aucune amélioration ou si vous vous sentez moins bien après 5 jours.', 'eludrilpro.png', 'Médicament', 1),
-(9, 3, 'PANSORAL', '965,00', 'Ce médicament est préconisé pour le traitement d\'appoint de courte durée des douleurs liées aux états inflammatoires et ulcéreux de la muqueuse buccale (petites blessures buccales) chez l\'adulte.\r\n\r\nVous devez vous adresser à votre médecin si vous ne ressentez aucune amélioration ou si vous vous sentez moins bien', 'pansoral.jpeg', 'Médicament ', 1),
+(9, 3, 'PANSORAL', '965.00', 'Ce médicament est préconisé pour le traitement d\'appoint de courte durée des douleurs liées aux états inflammatoires et ulcéreux de la muqueuse buccale (petites blessures buccales) chez l\'adulte.\r\n\r\nVous devez vous adresser à votre médecin si vous ne ressentez aucune amélioration ou si vous vous sentez moins bien', 'pansoral.jpeg', 'Médicament', 1),
 (10, 4, 'Aurantea Vitamines', '2434.00', 'Contribue au fonctionnement normal du système immunitaire et à la réduction de la fatigue.', 'aurantea.jpg', 'Biopharma', 1),
 (11, 4, 'Cyalea Draineur', '2441.00', 'Concentré de plantes aux 5 actions : minceur (artichaut), élimination (pissenlit), détoxification (artichaut et pissenlit), digestion (genévrier) et circulation (vigne rouge).', 'cyalea.jpg', 'Biopharma', 1),
 (12, 4, 'Favea Mémoire', '2526.00', 'Contribue au bon fonctionnement du système nerveux, de la mémoire. Aide à l’apprentissage, la concentration et favorise la résistance au stress et à la fatigue', 'favea.jpg', 'Biopharma', 1);

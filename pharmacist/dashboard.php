@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
     mysqli_begin_transaction($conn);
     foreach ($qtValues as $index => $qt) {
         $id_prod = isset($idProdValues[$index]) ? (int) $idProdValues[$index] : 0;
-        $qt = trim((string) $qt);
+        $qt = is_string($qt) ? trim($qt) : '';
         if (!isset($active[$id_prod]) || !ctype_digit($qt)) {
             continue; // unknown product, empty, negative or non-numeric quantity
         }

@@ -1,18 +1,16 @@
 <?php /* Author: Ilyes Ouarem */
 include '../config.php';
 
-if (!isset($_SESSION['id_admin'])) {
-  header('Location: login.php');
-  exit;
-}
+// Logged-in admin only (see current_admin() in config.php)
+$admin = current_admin($conn);
 
 if (isset($_POST['Ajouter'])) {
   csrf_check();
-  $nom = $_POST['name'];
-  $id_cat = $_POST['categorie'];
-  $desc = $_POST['desc'];
-  $prix = $_POST['prix'];
-  $type = $_POST['type'];
+  $nom = post_string('name');
+  $id_cat = post_string('categorie');
+  $desc = post_string('desc');
+  $prix = post_string('prix');
+  $type = post_string('type');
   $id_cat = (int) $id_cat;
 
   // Check every field before anything is saved
@@ -55,7 +53,7 @@ if (isset($_POST['Ajouter'])) {
     <?php
     if (isset($_GET['ms'])) {
 
-      $ms = $_GET['ms'];
+      $ms = get_string('ms');
       echo '
 <div class="alert alert-success alert-dismissible fade show" role="alert">
 '.h($ms).'
@@ -70,7 +68,7 @@ if (isset($_POST['Ajouter'])) {
     <?php
     if (isset($_GET['m'])) {
 
-      $m = $_GET['m'];
+      $m = get_string('m');
       echo '
 <div class="alert alert-warning alert-dismissible fade show" role="alert">
 '.h($m).'
@@ -86,7 +84,7 @@ if (isset($_POST['Ajouter'])) {
 <?php 
 if (isset($_GET['msg'])){
 
-  $msg=$_GET['msg'];
+  $msg=get_string('msg');
   echo'
   <div class="alert alert-danger alert-dismissible fade show" role="alert">
   '.h($msg).'
@@ -103,7 +101,7 @@ if (isset($_GET['msg'])){
     <?php
     if (isset($_GET['pd'])) {
 
-      $pd = $_GET['pd'];
+      $pd = get_string('pd');
       echo '
 <div class="alert alert-primary alert-dismissible fade show" role="alert">
 '.h($pd).'

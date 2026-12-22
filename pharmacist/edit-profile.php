@@ -18,16 +18,17 @@ if (isset($_POST["submit"])) {
   csrf_check();
   // A field left empty keeps its current value
   $keep = function ($field, $current) {
-    $value = isset($_POST[$field]) ? trim($_POST[$field]) : '';
+    $value = trim(post_string($field));
     return $value === '' ? $current : $value;
   };
   $username = $keep('username', $username);
-  $password = isset($_POST['password']) ? $_POST['password'] : '';
-  $confirmpassword = isset($_POST['cpassword']) ? $_POST['cpassword'] : '';
+  $password = post_string('password');
+  $confirmpassword = post_string('cpassword');
   $nom = $keep('nom', $nom);
   $prenom = $keep('prenom', $prenom);
   $address = $keep('adresse', $address);
-  $email = $keep('email', $email);
+  // Emails are saved in lowercase, so A@x.com and a@x.com count as the same
+  $email = strtolower($keep('email', $email));
   $num_tele = $keep('num_tel', $num_tele);
   $nomph = $keep('nomph', $nomph);
   // Accept a comma as decimal separator (36,0786)
@@ -44,6 +45,11 @@ if (isset($_POST["submit"])) {
   if ($error === null && $password !== $confirmpassword) {
     $error = 'Le mot de passe ne correspond pas';
   }
+  // Changing the password needs the current one, so a session left open
+  // cannot be used to lock the owner out
+  if ($error === null && $password !== '' && !check_password(post_string('current_password'), $row['password'])) {
+    $error = 'Votre mot de passe actuel est incorrect';
+  }
 
   if ($error !== null) {
     echo js_alert($error);
@@ -58,10 +64,15 @@ if (isset($_POST["submit"])) {
       $saved = false;
     }
     if ($saved) {
+      if ($password !== '') {
+        // New password: keep this session, every other one is logged out
+        session_regenerate_id(true);
+        $_SESSION['pw'] = password_fingerprint($hash);
+      }
       header("Location: dashboard.php");
       exit;
     }
-    echo js_alert("La modification a échoué, veuillez réessayer.");
+    echo js_alert("La modification a échoué (nom d'utilisateur ou email déjà utilisé ?), veuillez réessayer.");
   }
 }
 
@@ -148,12 +159,16 @@ if (isset($_POST["submit"])) {
                     <input name ="username" type="text" class="form-control"style="margin-left:11%;width:800px;" placeholder="<?php echo h($username);?>">
                   </div>
                   <div class="col-md-12">
-                    <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Mot de passe</label>
-                    <input name="password" type="password" class="form-control"style="margin-left:11%;width:800px;" >
+                    <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Nouveau mot de passe (laisser vide pour ne pas changer)</label>
+                    <input name="password" type="password" class="form-control"style="margin-left:11%;width:800px;" autocomplete="new-password">
                   </div>
                   <div class="col-md-12">
-                    <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Confirmer mot de passe</label>
-                    <input name="cpassword" type="password" class="form-control"style="margin-left:11%;width:800px;">
+                    <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Confirmer le nouveau mot de passe</label>
+                    <input name="cpassword" type="password" class="form-control"style="margin-left:11%;width:800px;" autocomplete="new-password">
+                  </div>
+                  <div class="col-md-12">
+                    <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Mot de passe actuel (obligatoire pour changer le mot de passe)</label>
+                    <input name="current_password" type="password" class="form-control"style="margin-left:11%;width:800px;" autocomplete="current-password">
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Nom</label>

@@ -11,36 +11,25 @@ if(!empty($_SESSION["id_admin"])){
 
  if (isset ($_POST["submit"])){
    csrf_check();
-  $username = $_POST["username"];
-  $password = $_POST["password"];
-  $stmt = mysqli_prepare($conn, "SELECT * FROM `admin` WHERE username = ?");
-  mysqli_stmt_bind_param($stmt, "s", $username);
-  mysqli_stmt_execute($stmt);
-  $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+  $username = post_string("username");
+  $password = post_string("password");
+  $row = try_login($conn, 'admin', $username, $password, $blocked);
   if($row){
-    if(check_password($password, $row['password'], $needsRehash)){
-      if($needsRehash){
-        $hash = password_hash($password, PASSWORD_DEFAULT);
-        $up = mysqli_prepare($conn, "UPDATE `admin` SET password = ? WHERE id_admin = ?");
-        mysqli_stmt_bind_param($up, "si", $hash, $row["id_admin"]);
-        mysqli_stmt_execute($up);
-      }
-      session_regenerate_id(true);
-      $_SESSION["login"] = true;
-      $_SESSION["id_admin"] = $row["id_admin"];
-      header("Location:index.php");
-      exit;
-    }
-    else{
-      echo
-      "<script> alert('Le mot de passe incorrect'); </script>";
-    }
+    session_regenerate_id(true);
+    $_SESSION["login"] = true;
+    $_SESSION["id_admin"] = $row["id_admin"];
+    $_SESSION["pw"] = password_fingerprint($row["password"]);
+    header("Location:index.php");
+    exit;
+  }
+  elseif($blocked){
+    echo js_alert("Trop de tentatives de connexion. Réessayez dans 15 minutes.");
   }
   else{
-    echo
-    "<script> alert('Utilisateur non enregistré'); </script>";
+    // One message for every failure: it does not reveal whether the username exists
+    echo js_alert("Nom d'utilisateur ou mot de passe incorrect");
   }
-  
+
 }
  ?>
 
@@ -49,7 +38,7 @@ if(!empty($_SESSION["id_admin"])){
 <?php 
 if (isset($_GET['msgg'])){
 
-$msgg=$_GET['msgg'];
+$msgg=get_string('msgg');
 echo'
 <div class="alert alert-success alert-dismissible fade show" role="alert">
 '.h($msgg).'

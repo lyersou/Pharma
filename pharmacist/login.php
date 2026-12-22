@@ -7,38 +7,26 @@ include  '../config.php';
  }
  if (isset ($_POST["submit"])){
    csrf_check();
-  $username = $_POST["username"];
-  $password = $_POST["password"];
+  $username = post_string("username");
+  $password = post_string("password");
 
   // Only validated and active accounts may log in
-  $stmt = mysqli_prepare($conn, "SELECT * FROM `pharmacien` WHERE username = ? AND pharmacie_activé = '1' AND état = 'validé'");
-  mysqli_stmt_bind_param($stmt, "s", $username);
-  mysqli_stmt_execute($stmt);
-  $result = mysqli_stmt_get_result($stmt);
-  $row = mysqli_fetch_assoc($result);
+  $row = try_login($conn, 'pharmacien', $username, $password, $blocked);
 
   if($row){
-    if(check_password($password, $row['password'], $needsRehash)){
-      if($needsRehash){
-        $hash = password_hash($password, PASSWORD_DEFAULT);
-        $up = mysqli_prepare($conn, "UPDATE `pharmacien` SET password = ? WHERE id = ?");
-        mysqli_stmt_bind_param($up, "si", $hash, $row["id"]);
-        mysqli_stmt_execute($up);
-      }
-      session_regenerate_id(true);
-      $_SESSION["login"] = true;
-      $_SESSION["id"] = $row["id"];
-      header("Location: dashboard.php");
-      exit;
-    }
-    else{
-      echo
-      "<script> alert('Le mot de passe incorrect'); </script>";
-    }
+    session_regenerate_id(true);
+    $_SESSION["login"] = true;
+    $_SESSION["id"] = $row["id"];
+    $_SESSION["pw"] = password_fingerprint($row["password"]);
+    header("Location: dashboard.php");
+    exit;
+  }
+  elseif($blocked){
+    echo js_alert("Trop de tentatives de connexion. Réessayez dans 15 minutes.");
   }
   else{
-    echo
-    "<script> alert('Utilisateur non enregistré, désactivé ou en attente de validation'); </script>";
+    // One message for every failure: it does not reveal whether the username exists
+    echo js_alert("Nom d'utilisateur ou mot de passe incorrect, ou compte en attente de validation");
   }
 }
 

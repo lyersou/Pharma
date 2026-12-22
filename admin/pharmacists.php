@@ -1,8 +1,6 @@
 <?php /* Author: Ilyes Ouarem */ include  '../config.php';
-if (!isset($_SESSION['id_admin'])) {
-  header('Location: login.php');
-  exit;
-}
+// Logged-in admin only (see current_admin() in config.php)
+$admin = current_admin($conn);
 ?>
 <?php include_once("./includes/top.php"); ?>
 <?php include_once("./includes/navbar.php"); ?>
@@ -15,7 +13,7 @@ if (!isset($_SESSION['id_admin'])) {
     <?php 
 if (isset($_GET['msgg'])){
 
-$msgg=$_GET['msgg'];
+$msgg=get_string('msgg');
 echo'
 <div class="alert alert-success alert-dismissible fade show" role="alert">
 '.h($msgg).'
