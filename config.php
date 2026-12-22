@@ -131,6 +131,36 @@ if (!function_exists('h')) {
     {
         login_attempts_query($conn, "DELETE FROM login_attempts WHERE attempt_key = ?", "s", $key);
     }
+    // Count this attempt first, then check the limits. Counting before the
+    // (slow) password check means requests sent all at once cannot all pass:
+    // each one sees itself and the ones before it. Returns true when blocked.
+    function attempts_start($conn, $limits)
+    {
+        attempts_record_failure($conn, $limits);
+        $window = time() - 900;
+        foreach ($limits as $key => $limit) {
+            $stmt = login_attempts_query($conn, "SELECT attempts FROM login_attempts WHERE attempt_key = ? AND first_attempt > ?", "si", $key, $window);
+            $attempt = $stmt ? mysqli_fetch_assoc(mysqli_stmt_get_result($stmt)) : null;
+            if ($attempt && $attempt['attempts'] > $limit) {
+                return true;
+            }
+        }
+        return false;
+    }
+    // A successful attempt does not count: forget the failures of the first
+    // (per-account) key and take back the attempt counted on the others.
+    function attempts_success($conn, $limits)
+    {
+        $first = true;
+        foreach ($limits as $key => $limit) {
+            if ($first) {
+                attempts_clear($conn, $key);
+                $first = false;
+            } else {
+                login_attempts_query($conn, "UPDATE login_attempts SET attempts = GREATEST(attempts - 1, 0) WHERE attempt_key = ?", "s", $key);
+            }
+        }
+    }
 
     function client_ip()
     {
@@ -158,7 +188,7 @@ if (!function_exists('h')) {
     {
         $username = trim($username);
         $limits = login_limits($type, $username);
-        $blocked = attempts_blocked($conn, $limits);
+        $blocked = attempts_start($conn, $limits);
         if ($blocked) {
             return null;
         }
@@ -194,12 +224,11 @@ if (!function_exists('h')) {
                 mysqli_stmt_execute($up);
             }
             // Success: forget this username's failed attempts
-            reset($limits);
-            attempts_clear($conn, key($limits));
+            attempts_success($conn, $limits);
             return $row;
         }
 
-        attempts_record_failure($conn, $limits);
+        // Failure: already counted by attempts_start()
         return null;
     }
 
@@ -214,16 +243,15 @@ if (!function_exists('h')) {
             hash('sha256', 'current|' . $type . '|' . (int) $id . '|' . $ip) => 5,
             hash('sha256', 'ip|' . $ip) => 30,
         ];
-        $blocked = attempts_blocked($conn, $limits);
+        $blocked = attempts_start($conn, $limits);
         if ($blocked) {
             return false;
         }
         if (check_password($password, $stored)) {
-            reset($limits);
-            attempts_clear($conn, key($limits));
+            attempts_success($conn, $limits);
             return true;
         }
-        attempts_record_failure($conn, $limits);
+        // Failure: already counted by attempts_start()
         return false;
     }
 
