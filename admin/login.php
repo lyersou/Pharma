@@ -16,9 +16,8 @@ if(!empty($_SESSION["id_admin"])){
   $row = try_login($conn, 'admin', $username, $password, $blocked);
   if($row){
     session_regenerate_id(true);
-    $_SESSION["login"] = true;
     $_SESSION["id_admin"] = $row["id_admin"];
-    $_SESSION["pw"] = password_fingerprint($row["password"]);
+    $_SESSION["pw_admin"] = password_fingerprint($row["password"]);
     header("Location:index.php");
     exit;
   }

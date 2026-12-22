@@ -15,9 +15,8 @@ include  '../config.php';
 
   if($row){
     session_regenerate_id(true);
-    $_SESSION["login"] = true;
     $_SESSION["id"] = $row["id"];
-    $_SESSION["pw"] = password_fingerprint($row["password"]);
+    $_SESSION["pw_pharmacien"] = password_fingerprint($row["password"]);
     header("Location: dashboard.php");
     exit;
   }

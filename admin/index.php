@@ -57,7 +57,7 @@ if (isset($_POST["Modifier"])) {
     if ($pass !== '' && $id === (int) $admin['id_admin']) {
         // The admin changed their own password: keep this session, end the others
         session_regenerate_id(true);
-        $_SESSION['pw'] = password_fingerprint($hash);
+        $_SESSION['pw_admin'] = password_fingerprint($hash);
     }
     header("Location:index.php?msg=Modification Terminée");
     exit;

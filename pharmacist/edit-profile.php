@@ -67,7 +67,7 @@ if (isset($_POST["submit"])) {
       if ($password !== '') {
         // New password: keep this session, every other one is logged out
         session_regenerate_id(true);
-        $_SESSION['pw'] = password_fingerprint($hash);
+        $_SESSION['pw_pharmacien'] = password_fingerprint($hash);
       }
       header("Location: dashboard.php");
       exit;

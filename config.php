@@ -165,8 +165,8 @@ if (!function_exists('h')) {
             mysqli_stmt_execute($stmt);
             $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
         }
-        if (!$row || empty($_SESSION['pw']) || !hash_equals(password_fingerprint($row['password']), $_SESSION['pw'])) {
-            unset($_SESSION['id_admin'], $_SESSION['login'], $_SESSION['pw']);
+        if (!$row || empty($_SESSION['pw_admin']) || !hash_equals(password_fingerprint($row['password']), $_SESSION['pw_admin'])) {
+            unset($_SESSION['id_admin'], $_SESSION['pw_admin']);
             header('Location: login.php');
             exit;
         }
@@ -294,8 +294,8 @@ if (!function_exists('h')) {
             mysqli_stmt_execute($stmt);
             $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
         }
-        if (!$row || empty($_SESSION['pw']) || !hash_equals(password_fingerprint($row['password']), $_SESSION['pw'])) {
-            unset($_SESSION['id'], $_SESSION['login'], $_SESSION['pw']);
+        if (!$row || empty($_SESSION['pw_pharmacien']) || !hash_equals(password_fingerprint($row['password']), $_SESSION['pw_pharmacien'])) {
+            unset($_SESSION['id'], $_SESSION['pw_pharmacien']);
             header('Location: login.php');
             exit;
         }

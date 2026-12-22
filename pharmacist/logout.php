@@ -12,8 +12,9 @@ if (!empty($_SESSION["csrf"])) {
   csrf_check();
 }
 
-$_SESSION = [];
-session_unset();
-session_destroy();
+// Log out of the pharmacist role only: an admin logged in with the same
+// browser stays logged in
+unset($_SESSION['id'], $_SESSION['pw_pharmacien']);
+session_regenerate_id(true);
 header("Location: ../index.php");
 ?>
