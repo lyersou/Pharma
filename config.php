@@ -169,6 +169,9 @@ if (!function_exists('h')) {
         $ip = client_ip();
         return [
             hash('sha256', 'user|' . $type . '|' . strtolower(trim($username)) . '|' . $ip) => 5,
+            // Per account from every address together, so changing IP address
+            // (botnet, IPv6 range) does not give unlimited guesses
+            hash('sha256', 'acct|' . $type . '|' . strtolower(trim($username))) => 50,
             hash('sha256', 'ip|' . $ip) => 30,
         ];
     }
