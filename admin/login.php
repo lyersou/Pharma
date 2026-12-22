@@ -35,23 +35,6 @@ if(!empty($_SESSION["id_admin"])){
 
 <?php include "./includes/top.php"; ?>
 <?php if (!empty($alert)) { echo $alert; } ?>
-<?php 
-if (isset($_GET['msgg'])){
-
-$msgg=get_string('msgg');
-echo'
-<div class="alert alert-success alert-dismissible fade show" role="alert">
-'.h($msgg).'
-  <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
-    <span aria-hidden="true">&times;</span>
-  </button>
-</div>
-';
-
-}
-
-?>
-
 <div class="container">
 	<div class="row justify-content-center" style="margin:100px 0;">
 		<div class="col-md-4">
