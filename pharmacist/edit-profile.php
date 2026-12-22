@@ -53,7 +53,7 @@ if (isset($_POST["submit"])) {
   }
 
   if ($error !== null) {
-    echo js_alert($error);
+    $alert = js_alert($error);
   } else {
     // An empty password keeps the current one
     $hash = $password === '' ? $row['password'] : password_hash($password, PASSWORD_DEFAULT);
@@ -73,7 +73,7 @@ if (isset($_POST["submit"])) {
       header("Location: dashboard.php");
       exit;
     }
-    echo js_alert("La modification a échoué (nom d'utilisateur ou email déjà utilisé ?), veuillez réessayer.");
+    $alert = js_alert("La modification a échoué (nom d'utilisateur ou email déjà utilisé ?), veuillez réessayer.");
   }
 }
 
@@ -101,6 +101,7 @@ if (isset($_POST["submit"])) {
 </head>
 
 <body>
+<?php if (!empty($alert)) { echo $alert; } ?>
 
 <div class="site-wrap">
         <div class="site-navbar py-2">

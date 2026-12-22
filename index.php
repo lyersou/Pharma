@@ -14,7 +14,7 @@ if (isset($_POST['submit'])) {
     exit();
   } else {
     // No results found
-    echo "<script>alert('No results found.');</script>";
+    $alert = js_alert("Aucun produit trouvé.");
   }
 }
 ?>
@@ -62,6 +62,7 @@ if (isset($_POST['submit'])) {
 </head>
 
 <body>
+<?php if (!empty($alert)) { echo $alert; } ?>
 
   <div class="site-wrap">
 

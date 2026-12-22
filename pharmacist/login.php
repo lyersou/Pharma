@@ -21,17 +21,17 @@ include  '../config.php';
     exit;
   }
   elseif($blocked){
-    echo js_alert("Trop de tentatives de connexion. Réessayez dans 15 minutes.");
+    $alert = js_alert("Trop de tentatives de connexion. Réessayez dans 15 minutes.");
   }
   else{
     // One message for every failure: it does not reveal whether the username exists
-    echo js_alert("Nom d'utilisateur ou mot de passe incorrect, ou compte en attente de validation");
+    $alert = js_alert("Nom d'utilisateur ou mot de passe incorrect, ou compte en attente de validation");
   }
 }
 
 // Coming from a successful sign-up
 if (isset($_GET['inscrit'])) {
-  echo js_alert("Inscription réussie. Votre compte doit être validé par l'administrateur avant de pouvoir vous connecter.");
+  $alert = js_alert("Inscription réussie. Votre compte doit être validé par l'administrateur avant de pouvoir vous connecter.");
 }
 
  ?>
@@ -59,6 +59,7 @@ if (isset($_GET['inscrit'])) {
 </head>
 
 <body>
+<?php if (!empty($alert)) { echo $alert; } ?>
 
 <div class="site-wrap">
 

@@ -41,7 +41,7 @@ if (isset($_POST["submit"])){
   }
 
   if ($error !== null) {
-    echo js_alert($error);
+    $alert = js_alert($error);
   } else {
     $hash = password_hash($password, PASSWORD_DEFAULT);
     $stmt = mysqli_prepare($conn, "INSERT INTO `pharmacien`(username,password,nom,prenom,adresse,email,num_tel,nom_pharmacie,longitude,latitude,pharmacie_activé,état) VALUES(?,?,?,?,?,?,?,?,?,?,'1','en attente')");
@@ -56,7 +56,7 @@ if (isset($_POST["submit"])){
       header("Location: login.php?inscrit=1");
       exit;
     }
-    echo js_alert("L'inscription a échoué (nom d'utilisateur ou email déjà utilisé ?), veuillez réessayer.");
+    $alert = js_alert("L'inscription a échoué (nom d'utilisateur ou email déjà utilisé ?), veuillez réessayer.");
   }
 }
  ?>
@@ -83,6 +83,7 @@ if (isset($_POST["submit"])){
 </head>
 
 <body>
+<?php if (!empty($alert)) { echo $alert; } ?>
 
 <div class="site-wrap">
 

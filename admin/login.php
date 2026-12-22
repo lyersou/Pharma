@@ -22,11 +22,11 @@ if(!empty($_SESSION["id_admin"])){
     exit;
   }
   elseif($blocked){
-    echo js_alert("Trop de tentatives de connexion. Réessayez dans 15 minutes.");
+    $alert = js_alert("Trop de tentatives de connexion. Réessayez dans 15 minutes.");
   }
   else{
     // One message for every failure: it does not reveal whether the username exists
-    echo js_alert("Nom d'utilisateur ou mot de passe incorrect");
+    $alert = js_alert("Nom d'utilisateur ou mot de passe incorrect");
   }
 
 }
@@ -34,6 +34,7 @@ if(!empty($_SESSION["id_admin"])){
 
 
 <?php include "./includes/top.php"; ?>
+<?php if (!empty($alert)) { echo $alert; } ?>
 <?php 
 if (isset($_GET['msgg'])){
 
