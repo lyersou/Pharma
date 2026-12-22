@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
 <!DOCTYPE html>
 <html lang="">
 <head>
-    <title>Pharma|<?php echo strtoupper("$nom $prenom "); ?></title>
+    <title>Pharma Finder | <?php echo strtoupper("$nom $prenom "); ?></title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link href="https://fonts.googleapis.com/css?family=Rubik:400,700|Crimson+Text:400,400i" rel="stylesheet">
@@ -145,7 +145,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
                 <div class="row pt-5 mt-5 text-center">
                     <div class="col-md-12">
                         <p>
-                            Bienvenue à <a href="../index.php" target="_blank">Pharma </a><i class="icon-heart" aria-hidden="true"></i>
+                            Bienvenue à <a href="../index.php" target="_blank">Pharma Finder</a> <i class="icon-heart" aria-hidden="true"></i>
                         </p>
                     </div>
                 </div>

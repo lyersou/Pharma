@@ -28,7 +28,7 @@ if (isset($_POST['submit'])) {
 <html lang="fr">
 
 <head>
-  <title>Pharma</title>
+  <title>Pharma Finder</title>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
@@ -125,7 +125,7 @@ if (isset($_POST['submit'])) {
           <div class="col-lg-7 mx-auto order-lg-2 align-self-center">
             <div class="site-block-cover-content text-center">
               <h2 class="sub-title">Produits Pharmaceutiques à Proximité</h2>
-              <h1>Bienvenue chez Pharma</h1>
+              <h1>Bienvenue chez Pharma Finder</h1>
               <p>
                 <a href="products.php" class="btn btn-primary px-5 py-3">Shop Maintenant</a>
               </p>
@@ -303,7 +303,7 @@ if (isset($_POST['submit'])) {
         <div class="row pt-5 mt-5 text-center">
           <div class="col-md-12">
             <p>
-               Bienvenue à <a href="index.php" target="_blank">Pharma </a><i class="icon-heart" aria-hidden="true"></i>
+               Bienvenue à <a href="index.php" target="_blank">Pharma Finder</a> <i class="icon-heart" aria-hidden="true"></i>
             </p>
           </div>
         </div>

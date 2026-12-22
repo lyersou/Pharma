@@ -26,7 +26,7 @@ $base64_image= base64_encode($img);
 <html lang="fr">
 
 <head>
-  <title>Pharma</title>
+  <title>Pharma Finder</title>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
@@ -147,7 +147,7 @@ $base64_image= base64_encode($img);
         <div class="row pt-5 mt-5 text-center">
           <div class="col-md-12">
             <p>
-            Bienvenue à <a href="index.php" target="_blank">Pharma </a><i class="icon-heart" aria-hidden="true"></i>
+            Bienvenue à <a href="index.php" target="_blank">Pharma Finder</a> <i class="icon-heart" aria-hidden="true"></i>
            </p>
           </div>
         </div>

@@ -1,6 +1,6 @@
-# Pharma – Medicine Search Assistance Website
+# Pharma Finder – Medicine Search Assistance Website
 
-Pharma is a dynamic website that helps people **find a medicine and the nearby pharmacies that sell it**, and helps **pharmacists make their pharmacy visible online**.
+Pharma Finder is a dynamic website that helps people **find a medicine and the nearby pharmacies that sell it**, and helps **pharmacists make their pharmacy visible online**.
 
 - A **visitor** searches for a medicine, reads its details and sees on a map which pharmacies near them have it in stock.
 - A **pharmacist** creates an account, fills in their pharmacy's information (name, address, GPS position) and keeps the list of products and quantities they sell up to date.
@@ -97,10 +97,10 @@ Clone the repository (or download the ZIP) into the web folder of WampServer:
 
 ```bash
 cd C:\wamp64\www
-git clone https://github.com/lyersou/pharma-finder.git Pharma
+git clone https://github.com/lyersou/pharma-finder.git pharma-finder
 ```
 
-You should now have `C:\wamp64\www\Pharma\index.php`.
+You should now have `C:\wamp64\www\pharma-finder\index.php`.
 
 ### Step 2 – Start WampServer
 Launch WampServer and wait until its tray icon is **green** (all services running).
@@ -132,9 +132,9 @@ $conn = mysqli_connect($servername='localhost:3307', 'root', $password='', $db='
 
 | Area | URL |
 |---|---|
-| Public site | <http://localhost/Pharma/> |
-| Pharmacist area | <http://localhost/Pharma/pharmacist/login.php> |
-| Admin area | <http://localhost/Pharma/admin/login.php> |
+| Public site | <http://localhost/pharma-finder/> |
+| Pharmacist area | <http://localhost/pharma-finder/pharmacist/login.php> |
+| Admin area | <http://localhost/pharma-finder/admin/login.php> |
 
 ### Test accounts (from the sample data)
 
@@ -199,7 +199,7 @@ stateDiagram-v2
 ## 6. Project structure
 
 ```
-Pharma/
+pharma-finder/
 ├── index.php                 Home page: search bar, latest products, map of pharmacies
 ├── products.php              List of all products (paginated)
 ├── product.php               One product's details            (?id_prod=)
@@ -411,7 +411,7 @@ flowchart LR
     NP(["👤 Unregistered<br/>pharmacist"])
     NP -- "is a" --> V
 
-    subgraph S["Pharma website"]
+    subgraph S["Pharma Finder website"]
         UC1(["Search medicines or products"])
         UC2(["See a medicine's or product's details"])
         UC3(["Find nearby pharmacies"])
@@ -431,7 +431,7 @@ Original: [`docs/diagrams/use-case-pharmacist.png`](docs/diagrams/use-case-pharm
 flowchart LR
     P(["👤 Registered<br/>pharmacist"])
 
-    subgraph S["Pharma website"]
+    subgraph S["Pharma Finder website"]
         UC1(["Log in"])
         UC2(["Log out"])
         UC3(["Fill in and edit the information<br/>of their pharmacy"])
@@ -451,7 +451,7 @@ Original: [`docs/diagrams/use-case-admin.png`](docs/diagrams/use-case-admin.png)
 flowchart LR
     A(["👤 Administrator"])
 
-    subgraph S["Pharma website"]
+    subgraph S["Pharma Finder website"]
         L1(["Log in"])
         L2(["Log out"])
         L3(["Edit their account"])
