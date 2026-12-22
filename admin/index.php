@@ -37,8 +37,8 @@ if (isset($_POST["Modifier"])) {
         $error = "Cet administrateur n'existe pas";
     }
     $sensitive = $pass !== '' || ($targetRow && $nom !== $targetRow['username']);
-    if ($error === null && $sensitive && !check_password(post_string('current_password'), $admin['password'])) {
-        $error = 'Votre mot de passe actuel est incorrect';
+    if ($error === null && $sensitive && !check_current_password($conn, 'admin', $admin['id_admin'], post_string('current_password'), $admin['password'], $tooMany)) {
+        $error = $tooMany ? 'Trop de tentatives. Réessayez dans 15 minutes.' : 'Votre mot de passe actuel est incorrect';
     }
     if ($error !== null) {
         header("Location:index.php?msg=" . urlencode($error));

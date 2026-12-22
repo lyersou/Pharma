@@ -34,6 +34,9 @@ if (!function_exists('h')) {
             $needsRehash = password_needs_rehash($stored, PASSWORD_DEFAULT);
             return password_verify($password, $stored);
         }
+        // Plain-text value: do the same work as a hash check first, so the
+        // response time does not reveal which accounts still use plain text
+        password_hash((string) $password, PASSWORD_DEFAULT);
         if (hash_equals((string) $stored, (string) $password)) {
             $needsRehash = true;
             return true;
@@ -79,13 +82,56 @@ if (!function_exists('h')) {
         }
     }
 
-    // Keys and limits for failed logins within 15 minutes: 5 for one username
-    // from one address, 30 for one address whatever the username
+    // Failed attempts are counted per key over 15 minutes. Each check passes
+    // its keys with their limit; when one key reaches its limit, further
+    // attempts are refused until the 15 minutes are over.
+    function attempts_blocked($conn, $limits)
+    {
+        $window = time() - 900;
+        foreach ($limits as $key => $limit) {
+            $stmt = login_attempts_query($conn, "SELECT attempts FROM login_attempts WHERE attempt_key = ? AND first_attempt > ?", "si", $key, $window);
+            $attempt = $stmt ? mysqli_fetch_assoc(mysqli_stmt_get_result($stmt)) : null;
+            if ($attempt && $attempt['attempts'] >= $limit) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Count one failed attempt for every key (the count restarts after 15 minutes)
+    function attempts_record_failure($conn, $limits)
+    {
+        $now = time();
+        $window = $now - 900;
+        foreach ($limits as $key => $limit) {
+            login_attempts_query($conn,
+                "INSERT INTO login_attempts (attempt_key, attempts, first_attempt) VALUES (?, 1, ?)
+                 ON DUPLICATE KEY UPDATE
+                   attempts = IF(first_attempt <= ?, 1, attempts + 1),
+                   first_attempt = IF(first_attempt <= ?, ?, first_attempt)",
+                "siiii", $key, $now, $window, $window, $now);
+        }
+    }
+
+    function attempts_clear($conn, $key)
+    {
+        login_attempts_query($conn, "DELETE FROM login_attempts WHERE attempt_key = ?", "s", $key);
+    }
+
+    function client_ip()
+    {
+        return isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+    }
+
+    // Login limits: 5 failures for one username from one address, 30 for one
+    // address whatever the username. The username is trimmed and lowercased,
+    // like the database compares it, so 'admin ' or 'ADMIN' cannot be used to
+    // get a fresh counter.
     function login_limits($type, $username)
     {
-        $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+        $ip = client_ip();
         return [
-            hash('sha256', 'user|' . $type . '|' . strtolower($username) . '|' . $ip) => 5,
+            hash('sha256', 'user|' . $type . '|' . strtolower(trim($username)) . '|' . $ip) => 5,
             hash('sha256', 'ip|' . $ip) => 30,
         ];
     }
@@ -96,16 +142,11 @@ if (!function_exists('h')) {
     // Sets $blocked when there were too many failed attempts.
     function try_login($conn, $type, $username, $password, &$blocked = false)
     {
-        $blocked = false;
-        $window = time() - 900;
+        $username = trim($username);
         $limits = login_limits($type, $username);
-        foreach ($limits as $key => $limit) {
-            $stmt = login_attempts_query($conn, "SELECT attempts FROM login_attempts WHERE attempt_key = ? AND first_attempt > ?", "si", $key, $window);
-            $attempt = $stmt ? mysqli_fetch_assoc(mysqli_stmt_get_result($stmt)) : null;
-            if ($attempt && $attempt['attempts'] >= $limit) {
-                $blocked = true;
-                return null;
-            }
+        $blocked = attempts_blocked($conn, $limits);
+        if ($blocked) {
+            return null;
         }
 
         if ($type === 'admin') {
@@ -135,21 +176,36 @@ if (!function_exists('h')) {
             }
             // Success: forget this username's failed attempts
             reset($limits);
-            login_attempts_query($conn, "DELETE FROM login_attempts WHERE attempt_key = ?", "s", key($limits));
+            attempts_clear($conn, key($limits));
             return $row;
         }
 
-        // Failure: count it (the count restarts after 15 minutes)
-        $now = time();
-        foreach ($limits as $key => $limit) {
-            login_attempts_query($conn,
-                "INSERT INTO login_attempts (attempt_key, attempts, first_attempt) VALUES (?, 1, ?)
-                 ON DUPLICATE KEY UPDATE
-                   attempts = IF(first_attempt <= ?, 1, attempts + 1),
-                   first_attempt = IF(first_attempt <= ?, ?, first_attempt)",
-                "siiii", $key, $now, $window, $window, $now);
-        }
+        attempts_record_failure($conn, $limits);
         return null;
+    }
+
+    // Check the current password typed in a profile or admin form, with the
+    // same limit as the login (5 failures per account and address, 30 per
+    // address), so an open session cannot be used to guess it.
+    // Sets $blocked when there were too many failed attempts.
+    function check_current_password($conn, $type, $id, $password, $stored, &$blocked = false)
+    {
+        $ip = client_ip();
+        $limits = [
+            hash('sha256', 'current|' . $type . '|' . (int) $id . '|' . $ip) => 5,
+            hash('sha256', 'ip|' . $ip) => 30,
+        ];
+        $blocked = attempts_blocked($conn, $limits);
+        if ($blocked) {
+            return false;
+        }
+        if (check_password($password, $stored)) {
+            reset($limits);
+            attempts_clear($conn, key($limits));
+            return true;
+        }
+        attempts_record_failure($conn, $limits);
+        return false;
     }
 
     // Return the logged-in admin's row. A visitor who is not logged in, or

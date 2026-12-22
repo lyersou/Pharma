@@ -48,8 +48,8 @@ if (isset($_POST["submit"])) {
   // Changing the password, the username or the email needs the current
   // password, so a session left open cannot be used to lock the owner out
   $sensitive = $password !== '' || $username !== $row['username'] || $email !== strtolower($row['email']);
-  if ($error === null && $sensitive && !check_password(post_string('current_password'), $row['password'])) {
-    $error = 'Votre mot de passe actuel est incorrect';
+  if ($error === null && $sensitive && !check_current_password($conn, 'pharmacien', $id, post_string('current_password'), $row['password'], $tooMany)) {
+    $error = $tooMany ? 'Trop de tentatives. Réessayez dans 15 minutes.' : 'Votre mot de passe actuel est incorrect';
   }
 
   if ($error !== null) {
