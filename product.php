@@ -130,7 +130,7 @@ $base64_image= base64_encode($img);
                     </thead>
                     <tbody>
                       <tr>
-                        <td><?php echo h($produit['description_prod']); ?></td>
+                        <td><?php echo nl2br(h($produit['description_prod'])); ?></td>
                       </tr>
                     </tbody>
                   </table>

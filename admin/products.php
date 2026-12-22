@@ -161,7 +161,7 @@ if (isset($_GET['msg'])){
               <td><?php echo h($row['nom_prod']); ?></td>
               <td><?php echo '<img src="../assets/images/' . h($row["img"]) . '" alt="Image" width="170" height="150">' ?></td>
               <td><?php echo h($row['prix_prod']); ?>DZ</td>
-              <td><?php echo h($row['description_prod']); ?></td>
+              <td><?php echo nl2br(h($row['description_prod'])); ?></td>
               <td><?php echo h($row['nom_cat']); ?></td>
               <td><?php echo h($row['type_prod']); ?></td>
               <td>
