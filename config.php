@@ -15,6 +15,10 @@ if(!isset($_SESSION))
     ]);
     session_start();
 }
+// No other website may show these pages in a frame, which could trick a
+// logged-in admin into clicking a hidden button (clickjacking)
+header('X-Frame-Options: DENY');
+header("Content-Security-Policy: frame-ancestors 'none'");
 // Make mysqli throw exceptions on every PHP version (default only from 8.1),
 // so connection errors are not printed and the existing catch blocks run
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
