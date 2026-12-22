@@ -45,9 +45,10 @@ if (isset($_POST["submit"])) {
   if ($error === null && $password !== $confirmpassword) {
     $error = 'Le mot de passe ne correspond pas';
   }
-  // Changing the password needs the current one, so a session left open
-  // cannot be used to lock the owner out
-  if ($error === null && $password !== '' && !check_password(post_string('current_password'), $row['password'])) {
+  // Changing the password, the username or the email needs the current
+  // password, so a session left open cannot be used to lock the owner out
+  $sensitive = $password !== '' || $username !== $row['username'] || $email !== strtolower($row['email']);
+  if ($error === null && $sensitive && !check_password(post_string('current_password'), $row['password'])) {
     $error = 'Votre mot de passe actuel est incorrect';
   }
 
@@ -167,7 +168,7 @@ if (isset($_POST["submit"])) {
                     <input name="cpassword" type="password" class="form-control"style="margin-left:11%;width:800px;" autocomplete="new-password">
                   </div>
                   <div class="col-md-12">
-                    <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Mot de passe actuel (obligatoire pour changer le mot de passe)</label>
+                    <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Mot de passe actuel (obligatoire pour changer le mot de passe, le nom d'utilisateur ou l'email)</label>
                     <input name="current_password" type="password" class="form-control"style="margin-left:11%;width:800px;" autocomplete="current-password">
                   </div>
                   <div class="col-md-12">

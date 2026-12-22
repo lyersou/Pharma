@@ -26,9 +26,18 @@ if (isset($_POST["Modifier"])) {
     if ($error === null && $pass !== '' && strlen($pass) < 8) {
         $error = 'Le mot de passe doit contenir au moins 8 caractères';
     }
-    // Changing a password needs the logged-in admin's own current password,
-    // so a session left open cannot be used to take over an account
-    if ($error === null && $pass !== '' && !check_password(post_string('current_password'), $admin['password'])) {
+    // Changing a password or a username needs the logged-in admin's own
+    // current password, so a session left open cannot be used to take over
+    // or lock out an account
+    $target = mysqli_prepare($conn, "SELECT username FROM `admin` WHERE id_admin = ?");
+    mysqli_stmt_bind_param($target, "i", $id);
+    mysqli_stmt_execute($target);
+    $targetRow = mysqli_fetch_assoc(mysqli_stmt_get_result($target));
+    if ($error === null && !$targetRow) {
+        $error = "Cet administrateur n'existe pas";
+    }
+    $sensitive = $pass !== '' || ($targetRow && $nom !== $targetRow['username']);
+    if ($error === null && $sensitive && !check_password(post_string('current_password'), $admin['password'])) {
         $error = 'Votre mot de passe actuel est incorrect';
     }
     if ($error !== null) {
@@ -141,7 +150,7 @@ include "./includes/navbar.php";
                                 <div class="col-12">
                                     <div class="form-group">
                                         <label>Votre mot de passe actuel</label>
-                                        <input type="password" name="current_password" class="form-control" placeholder="Obligatoire pour changer un mot de passe" autocomplete="current-password">
+                                        <input type="password" name="current_password" class="form-control" placeholder="Obligatoire pour changer un nom ou un mot de passe" autocomplete="current-password">
                                     </div>
                                 </div>
                             </div>
