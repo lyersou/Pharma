@@ -163,14 +163,19 @@ if (!function_exists('h')) {
             return null;
         }
 
-        if ($type === 'admin') {
-            $stmt = mysqli_prepare($conn, "SELECT * FROM `admin` WHERE username = ?");
-        } else {
-            $stmt = mysqli_prepare($conn, "SELECT * FROM `pharmacien` WHERE username = ? AND pharmacie_activé = '1' AND état = 'validé'");
+        // No account name can contain emoji: treat one as an unknown user
+        // instead of sending it to MySQL, which would fail with a collation error
+        $row = null;
+        if (storable_text($username)) {
+            if ($type === 'admin') {
+                $stmt = mysqli_prepare($conn, "SELECT * FROM `admin` WHERE username = ?");
+            } else {
+                $stmt = mysqli_prepare($conn, "SELECT * FROM `pharmacien` WHERE username = ? AND pharmacie_activé = '1' AND état = 'validé'");
+            }
+            mysqli_stmt_bind_param($stmt, "s", $username);
+            mysqli_stmt_execute($stmt);
+            $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
         }
-        mysqli_stmt_bind_param($stmt, "s", $username);
-        mysqli_stmt_execute($stmt);
-        $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
         if (!$row) {
             // Same work as a real check, so the response time does not reveal
@@ -247,6 +252,11 @@ if (!function_exists('h')) {
     // term are searched as plain characters, not as LIKE wildcards.
     function search_products($conn, $term)
     {
+        // The column cannot hold emoji, so such a term matches nothing; sending
+        // it to MySQL would fail with a collation error
+        if (!storable_text($term)) {
+            return mysqli_query($conn, "SELECT * FROM produit WHERE 0");
+        }
         $lower = function_exists('mb_strtolower') ? mb_strtolower($term, 'UTF-8') : strtolower($term);
         $pattern = '%' . addcslashes($lower, '\\%_') . '%';
         $stmt = mysqli_prepare($conn, "SELECT * FROM produit WHERE produit_activé='1' AND LOWER(nom_prod) LIKE ?");
