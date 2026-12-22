@@ -62,12 +62,14 @@ if (!function_exists('h')) {
     // (a crafted request can send an array, as in name[]=x)
     function post_string($name)
     {
-        return (isset($_POST[$name]) && is_string($_POST[$name])) ? $_POST[$name] : '';
+        // NUL bytes are never real text, and password_hash() throws on them
+        // in recent PHP versions: drop them from every submitted value
+        return (isset($_POST[$name]) && is_string($_POST[$name])) ? str_replace("\0", '', $_POST[$name]) : '';
     }
 
     function get_string($name)
     {
-        return (isset($_GET[$name]) && is_string($_GET[$name])) ? $_GET[$name] : '';
+        return (isset($_GET[$name]) && is_string($_GET[$name])) ? str_replace("\0", '', $_GET[$name]) : '';
     }
 
     // A short fingerprint of the stored password hash, kept in the session at
