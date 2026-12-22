@@ -53,22 +53,6 @@
 
     <main role="main" class="col-md-9 ml-sm-auto col-lg-10 px-4">
       <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-        <h1 class="h2">Bienvenue <?php
-        // creation de requette
-
-        $sql = " SELECT * FROM admin  ";
-      // excution la requtte 
-      $result = mysqli_query($conn,$sql);
-      // resultat de la requtte
-      $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
-      
-      mysqli_free_result($result);
-      
-                   foreach ($rows as $row){
-                   
-                   echo '  ' . h($row["username"]).' ';
-                   
-                   
-                  }?></h1>
+        <h1 class="h2">Bienvenue <?php echo h($admin['username']); ?></h1>
         
       </div>
