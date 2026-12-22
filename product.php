@@ -20,9 +20,6 @@ if (!$produit) {
   exit;
 }
 
-$img = $produit['img'];
-$base64_image= base64_encode($img);
-
 
 ?>
 

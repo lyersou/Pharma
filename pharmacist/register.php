@@ -1,7 +1,9 @@
 <?php /* Author: Ilyes Ouarem */
 include  '../config.php';
+// Already logged in as a pharmacist: no need to sign up again
 if(!empty($_SESSION["id"])){
-  
+  header("Location: dashboard.php");
+  exit;
 }
 if (isset($_POST["submit"])){
   csrf_check();

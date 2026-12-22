@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
         mysqli_stmt_execute($insert);
     }
     mysqli_commit($conn);
-    $successMessage = 'Confirmation successful!';
+    $successMessage = 'Votre liste a été enregistrée.';
 }
 
 // Current quantities, to pre-fill the form
@@ -50,7 +50,7 @@ while ($s = mysqli_fetch_assoc($res)) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="">
+<html lang="fr">
 <head>
     <title>Pharma Finder | <?php echo h(strtoupper("$nom $prenom ")); ?></title>
     <meta charset="utf-8">
