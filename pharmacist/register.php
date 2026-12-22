@@ -22,7 +22,14 @@ if (isset($_POST["submit"])){
   $long = str_replace(',', '.', $post('long'));
   $lati = str_replace(',', '.', $post('lati'));
 
-  $error = pharmacist_form_error($conn, [
+  // At most 10 sign-up submissions per address every 15 minutes: the form
+  // says when a username or email is already used, and this keeps anyone
+  // from using it to check long lists of accounts
+  $signupLimits = [hash('sha256', 'signup|' . client_ip()) => 10];
+  $tooMany = attempts_blocked($conn, $signupLimits);
+  attempts_record_failure($conn, $signupLimits);
+
+  $error = $tooMany ? 'Trop de tentatives d\'inscription. Réessayez dans 15 minutes.' : pharmacist_form_error($conn, [
     'username' => $username, 'nom' => $nom, 'prenom' => $prenom, 'adresse' => $address,
     'email' => $email, 'num_tel' => $num_tele, 'nomph' => $nomph, 'long' => $long, 'lati' => $lati,
   ]);
