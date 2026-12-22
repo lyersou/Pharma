@@ -16,7 +16,7 @@ if (mysqli_stmt_num_rows($stmt) === 0) {
 }
 if (isset($_POST['Modifier'])) {
   csrf_check();
-  $nom = post_string('name');
+  $nom = trim(post_string('name'));
   $id_cat = (int) post_string('categorie');
   $desc = post_string('desc');
   $prix = post_string('prix');
@@ -39,9 +39,10 @@ if (isset($_POST['Modifier'])) {
     exit;
   }
 
-  if (!empty($_FILES['image']['name'])) {
+  $newImage = !empty($_FILES['image']['name']);
+  if ($newImage) {
     // A new image was uploaded
-    $image = save_uploaded_image($_FILES['image']);
+    $image = save_uploaded_image(isset($_FILES['image']) ? $_FILES['image'] : []);
     if ($image === null) {
       header("Location: products.php?msg=Image invalide (jpg, png, gif ou webp)");
       exit;
@@ -57,7 +58,19 @@ if (isset($_POST['Modifier'])) {
 
   $stmt = mysqli_prepare($conn, "UPDATE produit SET nom_prod = ?, id_cat = ?, description_prod = ?, prix_prod = ?, type_prod = ?, img = ? WHERE id_prod = ?");
   mysqli_stmt_bind_param($stmt, "sissssi", $nom, $id_cat, $desc, $prix, $type, $image, $id);
-  mysqli_stmt_execute($stmt);
+  try {
+    $saved = mysqli_stmt_execute($stmt);
+  } catch (mysqli_sql_exception $e) {
+    $saved = false;
+  }
+  if (!$saved) {
+    if ($newImage) {
+      // Do not leave the uploaded image behind
+      @unlink(__DIR__ . '/../assets/images/' . $image);
+    }
+    header("Location: products.php?msg=" . urlencode("La modification a échoué, veuillez réessayer."));
+    exit;
+  }
 
   header("Location: products.php?pd=Modification Terminée");
   exit;

@@ -6,7 +6,7 @@ $admin = current_admin($conn);
 
 if (isset($_POST['Ajouter'])) {
   csrf_check();
-  $nom = post_string('name');
+  $nom = trim(post_string('name'));
   $id_cat = post_string('categorie');
   $desc = post_string('desc');
   $prix = post_string('prix');
@@ -29,7 +29,7 @@ if (isset($_POST['Ajouter'])) {
     exit;
   }
 
-  $image = save_uploaded_image($_FILES['image']);
+  $image = save_uploaded_image(isset($_FILES['image']) ? $_FILES['image'] : []);
   if ($image === null) {
     header("location: products.php?m=Image invalide (jpg, png, gif ou webp)");
     exit;
@@ -37,7 +37,17 @@ if (isset($_POST['Ajouter'])) {
 
   $stmt = mysqli_prepare($conn, "INSERT INTO produit (nom_prod, id_cat, description_prod, prix_prod, type_prod, img, produit_activé) VALUES (?, ?, ?, ?, ?, ?, '1')");
   mysqli_stmt_bind_param($stmt, "sissss", $nom, $id_cat, $desc, $prix, $type, $image);
-  mysqli_stmt_execute($stmt);
+  try {
+    $saved = mysqli_stmt_execute($stmt);
+  } catch (mysqli_sql_exception $e) {
+    $saved = false;
+  }
+  if (!$saved) {
+    // Do not leave the uploaded image behind
+    @unlink(__DIR__ . '/../assets/images/' . $image);
+    header("location: products.php?m=" . urlencode("L'ajout du produit a échoué, veuillez réessayer."));
+    exit;
+  }
   header("location: products.php?ms=Nouveau produit ajouté avec succès");
   exit;
 }
@@ -155,10 +165,7 @@ if (isset($_GET['msg'])){
               <td><?php echo h($row['nom_cat']); ?></td>
               <td><?php echo h($row['type_prod']); ?></td>
               <td>
-                <button class="btn btn-primary btn-sm" style="width: 82px;">
-                <a href="edit-product.php?modifier=<?php echo h($row['id_prod']); ?>" class="text-light" >Modifier</a>
-
-                </button>
+                <a href="edit-product.php?modifier=<?php echo h($row['id_prod']); ?>" class="btn btn-primary btn-sm" style="min-width: 96px;">Modifier</a>
               
                 &nbsp;&nbsp;
                 <?php
