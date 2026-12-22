@@ -15,7 +15,7 @@ if (isset($_POST['submit'])) {
   if (mysqli_num_rows($result) > 0) {
     // The search term exists in the database
     // Redirect to the search results page or perform any desired action
-    header("Location: resultat.php?term=" . urlencode($term));
+    header("Location: search.php?term=" . urlencode($term));
     exit();
   } else {
     // No results found
@@ -35,7 +35,7 @@ if (isset($_POST['submit'])) {
   <link href="https://fonts.googleapis.com/css?family=Rubik:400,700|Crimson+Text:400,400i" rel="stylesheet">
   <link rel="stylesheet" href="fonts/icomoon/style.css">
 
-  <link rel="stylesheet" href="css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/bootstrap.min.css">
   
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"
@@ -60,9 +60,9 @@ if (isset($_POST['submit'])) {
 
 
 
-  <link rel="stylesheet" href="css/aos.css">
+  <link rel="stylesheet" href="assets/css/aos.css">
 
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 
 </head>
 
@@ -76,14 +76,14 @@ if (isset($_POST['submit'])) {
         <div class="d-flex align-items-center justify-content-between">
           <div class="logo">
             <div class="site-logo">
-              <a href="index.php"><img src="images/pharma1.png" alt="Image" width="60"></a>
+              <a href="index.php"><img src="assets/images/pharma1.png" alt="Image" width="60"></a>
             </div>
           </div>
           <div class="main-nav d-none d-lg-block">
             <nav class="site-navigation text-right text-md-center" >
               <ul class="site-menu js-clone-nav d-none d-lg-block">
                 <li class="active"><a href="index.php">Accueil</a></li>
-                <li><a href="shop.php">Produits</a></li>
+                <li><a href="products.php">Produits</a></li>
                 <li><a href="pharmacies.php">Pharmacies</a></li>
               </ul>
             </nav>
@@ -95,7 +95,7 @@ if (isset($_POST['submit'])) {
               <li><a href="#" class="dropdown-toggle " data-toggle="dropdown">S'inscrire</a>
                 <ul class="dropdown-menu">
                   <ul class="dropdown">
-                    <li><a href="registerph.php">Pharmacien</a></li>
+                    <li><a href="pharmacist/register.php">Pharmacien</a></li>
                   </ul> 
                 </ul>
                 <a href="#" class="site-menu-toggle js-menu-toggle ml-3 d-inline-block d-lg-none"><span class="icon-menu"></span></a>
@@ -103,7 +103,7 @@ if (isset($_POST['submit'])) {
               <li ><a href="#" class="dropdown-toggle " data-toggle="dropdown">Se connecter</a>
                 <ul class="dropdown-menu">
                   <ul class="dropdown">
-                    <li><a href="loginph.php">Pharmacien</a></li>
+                    <li><a href="pharmacist/login.php">Pharmacien</a></li>
                   </ul> 
                 </ul>
                 <a href="#" class="site-menu-toggle js-menu-toggle ml-3 d-inline-block d-lg-none"><span class="icon-menu"></span></a>
@@ -119,7 +119,7 @@ if (isset($_POST['submit'])) {
       </div>
   </div>
 
-    <div class="site-blocks-cover" style="background-image: url('images/bg_1.jpg');">
+    <div class="site-blocks-cover" style="background-image: url('assets/images/bg_1.jpg');">
       <div class="container">
         <div class="row">
           <div class="col-lg-7 mx-auto order-lg-2 align-self-center">
@@ -127,7 +127,7 @@ if (isset($_POST['submit'])) {
               <h2 class="sub-title">Produits Pharmaceutiques à Proximité</h2>
               <h1>Bienvenue chez Pharma</h1>
               <p>
-                <a href="shop.php" class="btn btn-primary px-5 py-3">Shop Maintenant</a>
+                <a href="products.php" class="btn btn-primary px-5 py-3">Shop Maintenant</a>
               </p>
               <div id="search">
                 <form class="d-flex" role="search"  method="post"> 
@@ -172,12 +172,12 @@ if (isset($_POST['submit'])) {
         
                   echo '<div class="card shadow" style="width: 18rem;">';
                     
-                  echo '   <a > <img src="./images/' . $row["img"].'" alt="Image" width="286" height="250"></a>';
+                  echo '   <a > <img src="assets/images/' . $row["img"].'" alt="Image" width="286" height="250"></a>';
                   echo '<div class="card-body" >';
                   echo '<h2 style="font-weight: bold;">' . $row["nom_prod"] . '</h2>';
                   echo '<p style="height:20px">Type: ' .$row["type_prod"].'</p>';
                   echo '<p>Prix: ' . $row["prix_prod"] . ' DZ</p>';
-                  echo '<a href="shop-single.php?id_prod='. $row["id_prod"] .'" class="btn btn-outline-dark">Détails</a>';
+                  echo '<a href="product.php?id_prod='. $row["id_prod"] .'" class="btn btn-outline-dark">Détails</a>';
                   echo '</div>';
                   echo '</div>';
 
@@ -191,7 +191,7 @@ if (isset($_POST['submit'])) {
         </div>
         <div class="row mt-5">
           <div class="col-12 text-center">
-            <a href="shop.php" class="btn btn-primary px-4 py-3">Voir tous les produits</a>
+            <a href="products.php" class="btn btn-primary px-4 py-3">Voir tous les produits</a>
           </div>
         </div>
       </div>
@@ -233,7 +233,7 @@ if (isset($_POST['submit'])) {
                   echo '<div class="card-body" >';
                   echo '<h2 style="height:60px; font-size:24px; font-weight: bold;">' . $nomph . '</h2>';
                   echo '<h2 style="height:60px; font-size:20px ">' . $num . '</h2>';
-                  echo '<a href="pharmacie-single.php?id='. $id_phar .'" class="btn btn-outline-dark">Détails</a>';
+                  echo '<a href="pharmacy.php?id='. $id_phar .'" class="btn btn-outline-dark">Détails</a>';
                   echo '</div>';
                   echo '</div>';
                   $counter++;
@@ -284,8 +284,8 @@ if (isset($_POST['submit'])) {
       $nom = $row['nom_pharmacie'];
       $lat = $row['latitude'];
       $lon = $row['longitude'];
-      echo "var marker$id_phar = L.marker([$lon, $lat]).addTo(map); marker$id_phar.bindPopup('<a href=\"pharmacie-single.php?id=$id_phar\">$nom</a>').on('click', function() {
-        window.location.href = 'pharmacie-single.php?id=$id_phar';
+      echo "var marker$id_phar = L.marker([$lon, $lat]).addTo(map); marker$id_phar.bindPopup('<a href=\"pharmacy.php?id=$id_phar\">$nom</a>').on('click', function() {
+        window.location.href = 'pharmacy.php?id=$id_phar';
       }).openPopup();";
   }
   ?>
@@ -311,10 +311,10 @@ if (isset($_POST['submit'])) {
     </footer>
   </div>
 
-  <script src="js/jquery-3.3.1.min.js"></script>
+  <script src="assets/js/jquery-3.3.1.min.js"></script>
   
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.min.js"></script>
+  <script src="assets/js/popper.min.js"></script>
+  <script src="assets/js/bootstrap.min.js"></script>
 
 </body>
 

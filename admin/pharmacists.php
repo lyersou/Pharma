@@ -78,9 +78,9 @@ echo'
 
               <?php 
               if($row['pharmacie_activé']==1){
-                echo'<p> <a href="activeph.php?id='.$row['id'].'&pharmacie_activé=0" class="btn btn-success btn-sm" style="width: 82px;">Activer </a></p>';
+                echo'<p> <a href="toggle-pharmacist.php?id='.$row['id'].'&pharmacie_activé=0" class="btn btn-success btn-sm" style="width: 82px;">Activer </a></p>';
               }else{
-                echo'<p> <a href="activeph.php?id='.$row['id'].'&pharmacie_activé=1" class="btn btn-danger btn-sm" style="width: 82px;">Désctiver </a></p>';
+                echo'<p> <a href="toggle-pharmacist.php?id='.$row['id'].'&pharmacie_activé=1" class="btn btn-danger btn-sm" style="width: 82px;">Désctiver </a></p>';
               }
               ?>
 

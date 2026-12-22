@@ -19,7 +19,7 @@ if (isset($_POST['Modifier'])) {
   if ($_FILES['image']['name']) {
     $image = $_FILES['image']['name'];
     $image_tmp_name = $_FILES['image']['tmp_name'];
-    $image_folder = '../images/';
+    $image_folder = '../assets/images/';
     $image_path = $image_folder . $image;
 
     // Move the uploaded image to the 'images' folder
@@ -35,7 +35,7 @@ if (isset($_POST['Modifier'])) {
   $duplicate = mysqli_query($conn, " SELECT * FROM `produit` WHERE `nom_prod` = '$nom' ");
 
   if(mysqli_num_rows($duplicate)>0){
-    header("Location: produits.php?msg=Le nom du produit existe déjà.");
+    header("Location: products.php?msg=Le nom du produit existe déjà.");
   }
     else{
 
@@ -43,7 +43,7 @@ if (isset($_POST['Modifier'])) {
 
       $result = mysqli_query($conn, $select);
       
-      header("Location: produits.php?pd=Modification Terminée");
+      header("Location: products.php?pd=Modification Terminée");
       exit();
 
     }
@@ -126,14 +126,14 @@ include_once("./includes/navbar.php");
       <div class="col-12">
         <div class="form-group">
           
-            <img src="../images/<?php echo $row['img']; ?>" alt="<?php echo $row['img']; ?>" style="width: 200px;">
+            <img src="../assets/images/<?php echo $row['img']; ?>" alt="<?php echo $row['img']; ?>" style="width: 200px;">
           
           <input type="file" name="image" class="form-control" accept="image/jpg,image/png,image/svg">
         </div>
       </div>
       <br>
       <button type="submit" class="btn btn-primary" name="Modifier" style="margin-left:73%;">Modifier</button>
-      <a href="produits.php" class="btn btn-secondary">Fermer</a>
+      <a href="products.php" class="btn btn-secondary">Fermer</a>
     </div>
   </form>
 </div>

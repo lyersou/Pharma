@@ -25,10 +25,10 @@ $lon = $phar['longitude'];
   <link href="https://fonts.googleapis.com/css?family=Rubik:400,700|Crimson+Text:400,400i" rel="stylesheet">
   <link rel="stylesheet" href="fonts/icomoon/style.css">
 
-  <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/owl.carousel.min.css">
+  <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/owl.carousel.min.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" integrity="sha256-kLaT2GOSpHechhsozzB+flnD+zUyjE2LlfWPgU04xyI=" crossorigin=""/>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.css" integrity="sha512-TBNugUp0/HzuSvclEmV7b63FgRO29h7O8WuzbMJsmvLlCQKrE9IktcTAKrZ04ldw6UZZO6Ug/3xqy6CDiZhFgA==" crossorigin=""/>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.js" integrity="sha512-xdnhXzq3BLZpaw28ZgJt7ktu87aev8x/M4L4NxPNbV7pE9Xtd8V7oMvheQhVdM63FIt8+7Ooi4pl4bpxmVlxJg==" crossorigin=""></script>
@@ -58,14 +58,14 @@ $lon = $phar['longitude'];
         <div class="d-flex align-items-center justify-content-between">
           <div class="logo">
             <div class="site-logo">
-              <a href="index.php"><img src="images/pharma1.png" alt="Image" width="60"></a>
+              <a href="index.php"><img src="assets/images/pharma1.png" alt="Image" width="60"></a>
             </div>
           </div>
           <div class="main-nav d-none d-lg-block">
             <nav class="site-navigation text-right text-md-center" >
               <ul class="site-menu js-clone-nav d-none d-lg-block">
                 <li class="active"><a href="index.php">Accueil</a></li>
-                <li><a href="shop.php">Produits</a></li>
+                <li><a href="products.php">Produits</a></li>
                 <li><a href="pharmacies.php">Pharmacies</a></li> 
               </ul>
               </nav>
@@ -77,7 +77,7 @@ $lon = $phar['longitude'];
                   <li><a href="#" class="dropdown-toggle " data-toggle="dropdown">S'inscrire</a>
                     <ul class="dropdown-menu">
                       <ul class="dropdown">
-                        <li><a href="registerph.php">Pharmacien</a></li>
+                        <li><a href="pharmacist/register.php">Pharmacien</a></li>
                       </ul> 
                     </ul>
                     <a href="#" class="site-menu-toggle js-menu-toggle ml-3 d-inline-block d-lg-none"><span class="icon-menu"></span></a>
@@ -85,7 +85,7 @@ $lon = $phar['longitude'];
                   <li ><a href="#" class="dropdown-toggle " data-toggle="dropdown">Se connecter</a>
                     <ul class="dropdown-menu">
                       <ul class="dropdown">
-                        <li><a href="loginph.php">Pharmacien</a></li>
+                        <li><a href="pharmacist/login.php">Pharmacien</a></li>
                       </ul> 
                     </ul>
                     <a href="#" class="site-menu-toggle js-menu-toggle ml-3 d-inline-block d-lg-none"><span class="icon-menu"></span></a>
@@ -175,10 +175,10 @@ $lon = $phar['longitude'];
       </footer>
     </div>
   </div>
-  <script src="js/jquery-3.3.1.min.js"></script>
+  <script src="assets/js/jquery-3.3.1.min.js"></script>
   
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.min.js"></script>
+  <script src="assets/js/popper.min.js"></script>
+  <script src="assets/js/bootstrap.min.js"></script>
 
 </body>
 </html>

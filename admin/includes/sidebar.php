@@ -20,13 +20,13 @@
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link <?php echo ($page == 'demande.php') ? 'active' : ''; ?>" href="demande.php">
+            <a class="nav-link <?php echo ($page == 'requests.php') ? 'active' : ''; ?>" href="requests.php">
               <span data-feather="file"></span>
                Demandes 
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link <?php echo ($page == 'produits.php') ? 'active' : ''; ?>" href="produits.php">
+            <a class="nav-link <?php echo ($page == 'products.php') ? 'active' : ''; ?>" href="products.php">
               <span data-feather="shopping-cart"></span>
               Produits
             </a>
@@ -38,7 +38,7 @@
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link <?php echo ($page == 'pharmacien.php') ? 'active' : ''; ?>" href="pharmacien.php">
+            <a class="nav-link <?php echo ($page == 'pharmacists.php') ? 'active' : ''; ?>" href="pharmacists.php">
               <span data-feather="users"></span>
               Pharmaciens
             </a>

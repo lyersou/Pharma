@@ -34,11 +34,11 @@ $totalPages = ceil($totalProducts / $itemsPerPage);
   <link href="https://fonts.googleapis.com/css?family=Rubik:400,700|Crimson+Text:400,400i" rel="stylesheet">
   <link rel="stylesheet" href="fonts/icomoon/style.css">
 
-  <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/owl.carousel.min.css">
+  <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/owl.carousel.min.css">
 
 
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 
   <style>
     .sect-contenu {
@@ -63,14 +63,14 @@ $totalPages = ceil($totalProducts / $itemsPerPage);
     <div class="d-flex align-items-center justify-content-between">
       <div class="logo">
         <div class="site-logo">
-          <a href="index.php"><img src="images/pharma1.png" alt="Image" width="60"></a>
+          <a href="index.php"><img src="assets/images/pharma1.png" alt="Image" width="60"></a>
         </div>
       </div>
       <div class="main-nav d-none d-lg-block">
         <nav class="site-navigation text-right text-md-center" >
           <ul class="site-menu js-clone-nav d-none d-lg-block">
             <li class="active"><a href="index.php">Accueil</a></li>
-            <li><a href="shop.php">Produits</a></li>
+            <li><a href="products.php">Produits</a></li>
             <li><a href="pharmacies.php">Pharmacies</a></li> 
           </ul>
         </nav>
@@ -82,7 +82,7 @@ $totalPages = ceil($totalProducts / $itemsPerPage);
               <li><a href="#" class="dropdown-toggle " data-toggle="dropdown">S'inscrire</a>
                 <ul class="dropdown-menu">
                   <ul class="dropdown">
-                    <li><a href="registerph.php">Pharmacien</a></li>
+                    <li><a href="pharmacist/register.php">Pharmacien</a></li>
                   </ul> 
                 </ul>
                 <a href="#" class="site-menu-toggle js-menu-toggle ml-3 d-inline-block d-lg-none"><span class="icon-menu"></span></a>
@@ -90,7 +90,7 @@ $totalPages = ceil($totalProducts / $itemsPerPage);
               <li ><a href="#" class="dropdown-toggle " data-toggle="dropdown">Se connecter</a>
                 <ul class="dropdown-menu">
                   <ul class="dropdown">
-                    <li><a href="loginph.php">Pharmacien</a></li>
+                    <li><a href="pharmacist/login.php">Pharmacien</a></li>
                   </ul> 
                 </ul>
                 <a href="#" class="site-menu-toggle js-menu-toggle ml-3 d-inline-block d-lg-none"><span class="icon-menu"></span></a>
@@ -142,7 +142,7 @@ $result = mysqli_query($conn, $sql);
                   echo '<div class="card-body" >';
                   echo '<h2 style="height:60px; font-size:24px; font-weight: bold;">' . $nomph . '</h2>';
                   echo '<h2 style="height:60px; font-size:20px ">' . $num . '</h2>';
-                  echo '<a href="pharmacie-single.php?id='. $id_phar .'" class="btn btn-outline-dark">Détails</a>';
+                  echo '<a href="pharmacy.php?id='. $id_phar .'" class="btn btn-outline-dark">Détails</a>';
                   echo '</div>';
                   echo '</div>';
                 }
@@ -196,10 +196,10 @@ $result = mysqli_query($conn, $sql);
     </footer>
   </div>
 
-  <script src="js/jquery-3.3.1.min.js"></script>
+  <script src="assets/js/jquery-3.3.1.min.js"></script>
   
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.min.js"></script>
+  <script src="assets/js/popper.min.js"></script>
+  <script src="assets/js/bootstrap.min.js"></script>
 </body>
 
 </html>

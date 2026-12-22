@@ -14,18 +14,18 @@ if (isset($_POST['Ajouter'])) {
   $type = $_POST['type'];
   $image = $_FILES['image']['name'];
   $image_tmp_name = $_FILES['image']['tmp_name'];
-  $image_folder = '../images/' . $image;
+  $image_folder = '../assets/images/' . $image;
 
   $desc = mysqli_real_escape_string($conn, $desc); // Escape the description to prevent SQL injection
   $nom = mysqli_real_escape_string($conn, $nom); // Escape the description to prevent SQL injection
 
   $dup = mysqli_query($conn, "SELECT * FROM `produit` WHERE `nom_prod` = '$nom'");
   if (mysqli_num_rows($dup) > 0) {
-    header("location: produits.php?m=Nom produit déjà pris");
+    header("location: products.php?m=Nom produit déjà pris");
   } else {
     $sqlInsertProduit = "INSERT INTO produit (nom_prod, id_cat, description_prod, prix_prod, type_prod, img, produit_activé) VALUES ('$nom', '$id_cat', '$desc', '$prix', '$type', '$image', '1')";
     $result = mysqli_query($conn, $sqlInsertProduit);
-    header("location: produits.php?ms=Nouveau produit ajouté avec succès");
+    header("location: products.php?ms=Nouveau produit ajouté avec succès");
   }
 }
 
@@ -136,14 +136,14 @@ if (isset($_GET['msg'])){
           <tbody>
             <tr>
               <td><?php echo $row['nom_prod']; ?></td>
-              <td><?php echo '<img src="../images/' . $row["img"] . '" alt="Image" width="170" height="150">' ?></td>
+              <td><?php echo '<img src="../assets/images/' . $row["img"] . '" alt="Image" width="170" height="150">' ?></td>
               <td><?php echo $row['prix_prod']; ?>DZ</td>
               <td><?php echo $row['description_prod']; ?></td>
               <td><?php echo $row['nom_cat']; ?></td>
               <td><?php echo $row['type_prod']; ?></td>
               <td>
                 <button class="btn btn-primary btn-sm" style="width: 82px;">
-                <a href="modifier.php?modifier=<?php echo $row['id_prod']; ?>" class="text-light" >Modifier</a>
+                <a href="edit-product.php?modifier=<?php echo $row['id_prod']; ?>" class="text-light" >Modifier</a>
 
                 </button>
               
@@ -151,9 +151,9 @@ if (isset($_GET['msg'])){
                 <?php
 
                 if ($row['produit_activé'] == 1) {
-                  echo '<p> <a href="activeprod.php?id=' . $row['id_prod'] . '&produit_activé=0" class="btn btn-success btn-sm" style="width: 82px;">Activer </a></p>';
+                  echo '<p> <a href="toggle-product.php?id=' . $row['id_prod'] . '&produit_activé=0" class="btn btn-success btn-sm" style="width: 82px;">Activer </a></p>';
                 } else {
-                  echo '<p> <a href="activeprod.php?id=' . $row['id_prod'] . '&produit_activé=1" class="btn btn-danger btn-sm ">Désactiver </a></p>';
+                  echo '<p> <a href="toggle-product.php?id=' . $row['id_prod'] . '&produit_activé=1" class="btn btn-danger btn-sm ">Désactiver </a></p>';
                 }
 
                 ?>

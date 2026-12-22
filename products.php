@@ -32,10 +32,10 @@ $totalPages = ceil($totalProducts / $itemsPerPage);
   <link href="https://fonts.googleapis.com/css?family=Rubik:400,700|Crimson+Text:400,400i" rel="stylesheet">
   <link rel="stylesheet" href="fonts/icomoon/style.css">
 
-  <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/owl.carousel.min.css">
+  <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/owl.carousel.min.css">
 
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 
   <style>
     .sect-contenu {
@@ -60,14 +60,14 @@ $totalPages = ceil($totalProducts / $itemsPerPage);
     <div class="d-flex align-items-center justify-content-between">
       <div class="logo">
         <div class="site-logo">
-          <a href="index.php"><img src="images/pharma1.png" alt="Image" width="60"></a>
+          <a href="index.php"><img src="assets/images/pharma1.png" alt="Image" width="60"></a>
         </div>
       </div>
       <div class="main-nav d-none d-lg-block">
         <nav class="site-navigation text-right text-md-center" >
           <ul class="site-menu js-clone-nav d-none d-lg-block">
             <li class="active"><a href="index.php">Accueil</a></li>
-            <li><a href="shop.php">Produits</a></li>
+            <li><a href="products.php">Produits</a></li>
             <li><a href="pharmacies.php">Pharmacies</a></li> 
           </ul>
         </nav>
@@ -79,7 +79,7 @@ $totalPages = ceil($totalProducts / $itemsPerPage);
               <li><a href="#" class="dropdown-toggle " data-toggle="dropdown">S'inscrire</a>
                 <ul class="dropdown-menu">
                   <ul class="dropdown">
-                    <li><a href="registerph.php">Pharmacien</a></li>
+                    <li><a href="pharmacist/register.php">Pharmacien</a></li>
                   </ul> 
                 </ul>
                 <a href="#" class="site-menu-toggle js-menu-toggle ml-3 d-inline-block d-lg-none"><span class="icon-menu"></span></a>
@@ -87,7 +87,7 @@ $totalPages = ceil($totalProducts / $itemsPerPage);
               <li ><a href="#" class="dropdown-toggle " data-toggle="dropdown">Se connecter</a>
                 <ul class="dropdown-menu">
                   <ul class="dropdown">
-                    <li><a href="loginph.php">Pharmacien</a></li>
+                    <li><a href="pharmacist/login.php">Pharmacien</a></li>
                   </ul> 
                 </ul>
                 <a href="#" class="site-menu-toggle js-menu-toggle ml-3 d-inline-block d-lg-none"><span class="icon-menu"></span></a>
@@ -120,13 +120,13 @@ $result = mysqli_query($conn, $sql);
             if (mysqli_num_rows($result) > 0) {
               while ($row = mysqli_fetch_assoc($result)) {
                 echo '<div class="card shadow" style="width: 18rem;">';
-                echo '<a><img src="./images/' . $row["img"] . '" alt="Image" width="286" height="250"></a>';
+                echo '<a><img src="assets/images/' . $row["img"] . '" alt="Image" width="286" height="250"></a>';
                 echo '<div class="card-body">';
                 echo '<h2 style="font-weight: bold;">' . $row["nom_prod"] . '</h2>';
                 echo' ';
                 echo '<p style="height:20px">Type: ' . $row["type_prod"] . '</p>';
                 echo '<p>Price: ' . $row["prix_prod"] . 'dz</p>';
-                echo '<a href="shop-single.php?id_prod=' . $row["id_prod"] . '" class="btn btn-outline-dark">Détails</a>';
+                echo '<a href="product.php?id_prod=' . $row["id_prod"] . '" class="btn btn-outline-dark">Détails</a>';
                 echo '</div>';
                 echo '</div>';
                 
@@ -146,17 +146,17 @@ $result = mysqli_query($conn, $sql);
           <?php
           // Pagination links
           if ($currentPage > 1) {
-            echo '<a class="btn btn-outline-dark" href="shop.php?page=' . ($currentPage - 1) . '">Précédent</a>';
+            echo '<a class="btn btn-outline-dark" href="products.php?page=' . ($currentPage - 1) . '">Précédent</a>';
           }
           for ($i = 1; $i <= $totalPages; $i++) {
             if ($i == $currentPage) {
               echo '<span class="btn btn-outline-dark active">' . $i . '</span>';
             } else {
-              echo '<a class="btn btn-outline-dark" href="shop.php?page=' . $i . '">' . $i . '</a>';
+              echo '<a class="btn btn-outline-dark" href="products.php?page=' . $i . '">' . $i . '</a>';
             }
           }
           if ($currentPage < $totalPages) {
-            echo '<a class="btn btn-outline-dark" href="shop.php?page=' . ($currentPage + 1) . '">Suivant</a>';
+            echo '<a class="btn btn-outline-dark" href="products.php?page=' . ($currentPage + 1) . '">Suivant</a>';
           }
           ?>
         </div>
@@ -181,10 +181,10 @@ $result = mysqli_query($conn, $sql);
     </footer>
   </div>
 
-  <script src="js/jquery-3.3.1.min.js"></script>
+  <script src="assets/js/jquery-3.3.1.min.js"></script>
   
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.min.js"></script>
+  <script src="assets/js/popper.min.js"></script>
+  <script src="assets/js/bootstrap.min.js"></script>
   
   
   
