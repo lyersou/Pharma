@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS `admin` (
 --
 
 INSERT INTO `admin` (`id_admin`, `username`, `password`) VALUES
-(1, 'admin', 'admin');
+(1, 'pharma_admin', 'Admin#Demo2023');
 
 -- --------------------------------------------------------
 
@@ -95,16 +95,16 @@ CREATE TABLE IF NOT EXISTS `pharmacien` (
 --
 
 INSERT INTO `pharmacien` (`id`, `username`, `password`, `nom`, `prenom`, `adresse`, `email`, `num_tel`, `pharmacie_activé`, `nom_pharmacie`, `longitude`, `latitude`, `état`) VALUES
-(1, 'belil', 'belil', 'lalaoui', 'belil', '3QHF+C7M, Rte de Bir Snab, Bordj Bou Arreridj 34000', 'belil@gmail.com', '035747474', 1, 'Pharmacie Belil', '36.07860758591724', '4.773167324762697', 'validé'),
-(16, 'diae', 'diae', 'diae', 'ben salem', '3QMJ+8J2, Rte de Bir Snab, Bordj Bou Arreridj 34000', 'diae@gmail.com', '036984316', 0, 'Pharmacie Diae Bensalem', '36.08493054462716', '4.781164079205015', 'validé'),
-(17, 'belhattab', 'belhattab', 'belhattab', 'l', '3PGQ+F5P, Bordj Bou Arreridj', 'belhattab@gmail.com', '035874524', 1, 'Pharmacie BELHATTAB .L', '36.077480825428495', '4.738551380253556', 'validé'),
-(20, 'bma ', 'bma', 'Bma', 'medical', '3QJ7+QFR, Bordj Bou Arreridj', 'bma@gmail.com', '0663136522', 0, 'Bma medical', '36.082849608335216', '4.763826279233429', 'validé'),
-(21, 'zitouni', 'zitouni', 'Zitouni', 'Hamza', '10 Rue Mebarkia Smail, Coucha', 'zitouni@gmail.com', '035748686', 1, 'Pharmacie Zitouni Hamza', '36.08101697405405', '4.762143044530179', 'validé'),
-(22, 'omar', 'omar', 'LAMMARI', 'Omar', 'Rue Beldjoudi Mokhtar, Bordj Bou Arreridj', 'omar@gmail.com', '035727606', 1, 'Pharmacie LAMMARI Omar', '36.06755860937846', '4.772099404909903', 'validé'),
-(25, 'lyes', 'lyes', 'Lyes', 'Ouarem', 'rue fa sup 19', 'Lyes@gmail.com', '1234567890', 1, 'Pharmacie Lyes', '36.07760758591724', '4.743167324762697', 'en attente'),
-(31, 'assala', 'a', 'asala', 'asala', 'rue fa sup 19', 'mbckhali@yahoo.fr', '1234567890', 1, 'Pharmacie ASALA', '36.09260758591724', '4.331167324762697', 'en attente'),
-(32, 'Rami', 'e', 'Rami', 'Mansoul', 'rue fa 24', 'Rami@gmail.com', '1111111111111', 1, 'Pharmacie Rami', '36.09960758591724', '4.319167324762697', 'en attente'),
-(33, 'admin', '123', 'TT', 'TT', 'TT', 'ilyasebba6@gmail.com', '0552938346', 1, 'OUAREM', '44', '55', 'en attente');
+(1, 'pharmacist01', 'Pharma#Demo2023', 'lalaoui', 'belil', '3QHF+C7M, Rte de Bir Snab, Bordj Bou Arreridj 34000', 'pharmacist01@example.com', '0000000001', 1, 'Pharmacie Belil', '36.07860758591724', '4.773167324762697', 'validé'),
+(16, 'pharmacist02', 'Pharma#Demo2023', 'diae', 'ben salem', '3QMJ+8J2, Rte de Bir Snab, Bordj Bou Arreridj 34000', 'pharmacist02@example.com', '0000000002', 0, 'Pharmacie Diae Bensalem', '36.08493054462716', '4.781164079205015', 'validé'),
+(17, 'pharmacist03', 'Pharma#Demo2023', 'belhattab', 'l', '3PGQ+F5P, Bordj Bou Arreridj', 'pharmacist03@example.com', '0000000003', 1, 'Pharmacie BELHATTAB .L', '36.077480825428495', '4.738551380253556', 'validé'),
+(20, 'pharmacist04', 'Pharma#Demo2023', 'Bma', 'medical', '3QJ7+QFR, Bordj Bou Arreridj', 'pharmacist04@example.com', '0000000004', 0, 'Bma medical', '36.082849608335216', '4.763826279233429', 'validé'),
+(21, 'pharmacist05', 'Pharma#Demo2023', 'Zitouni', 'Hamza', '10 Rue Mebarkia Smail, Coucha', 'pharmacist05@example.com', '0000000005', 1, 'Pharmacie Zitouni Hamza', '36.08101697405405', '4.762143044530179', 'validé'),
+(22, 'pharmacist06', 'Pharma#Demo2023', 'LAMMARI', 'Omar', 'Rue Beldjoudi Mokhtar, Bordj Bou Arreridj', 'pharmacist06@example.com', '0000000006', 1, 'Pharmacie LAMMARI Omar', '36.06755860937846', '4.772099404909903', 'validé'),
+(25, 'pharmacist07', 'Pharma#Demo2023', 'Test', 'Pharmacist 7', 'rue fa sup 19', 'pharmacist07@example.com', '0000000007', 1, 'Pharmacie Test 7', '36.07760758591724', '4.743167324762697', 'en attente'),
+(31, 'pharmacist08', 'Pharma#Demo2023', 'Test', 'Pharmacist 8', 'rue fa sup 19', 'pharmacist08@example.com', '0000000008', 1, 'Pharmacie Test 8', '36.09260758591724', '4.331167324762697', 'en attente'),
+(32, 'pharmacist09', 'Pharma#Demo2023', 'Test', 'Pharmacist 9', 'rue fa 24', 'pharmacist09@example.com', '0000000009', 1, 'Pharmacie Test 9', '36.09960758591724', '4.319167324762697', 'en attente'),
+(33, 'pharmacist10', 'Pharma#Demo2023', 'Test', 'Pharmacist 10', 'TT', 'pharmacist10@example.com', '0000000010', 1, 'Pharmacie Test 10', '44', '55', 'en attente');
 
 -- --------------------------------------------------------
 
