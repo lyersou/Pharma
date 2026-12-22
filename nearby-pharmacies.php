@@ -2,9 +2,6 @@
 include 'config.php';
 
 
-$query = "SELECT * FROM pharmacien WHERE état = 'validé' AND pharmacie_activé = '1'";
-$result = mysqli_query($conn, $query);
-
 $id_prod = isset($_GET["id_prod"]) ? (int) $_GET["id_prod"] : 0; // Retrieve the id_prod from the previous page
 
 $sql = "SELECT * FROM produit WHERE id_prod = $id_prod AND produit_activé='1'";
@@ -14,6 +11,16 @@ if (!$rows) {
   header("Location: products.php");
   exit;
 }
+
+// Validated, active pharmacies that have this product in stock (one query
+// instead of one per pharmacy)
+$stmt = mysqli_prepare($conn, "SELECT DISTINCT p.id, p.nom_pharmacie, p.latitude, p.longitude
+  FROM pharmacien p
+  JOIN produit_dans_pharmacie s ON s.id = p.id
+  WHERE p.état = 'validé' AND p.pharmacie_activé = '1' AND s.id_prod = ? AND s.quantite > 0");
+mysqli_stmt_bind_param($stmt, "i", $id_prod);
+mysqli_stmt_execute($stmt);
+$pharmacies = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
 
 
 ?>
@@ -106,6 +113,9 @@ if (!$rows) {
         <div class="row">
           <div class="col-md-12 mb-0">
             <h3 class="text-black">Votre résultat pour " <?php echo h($rows['nom_prod']); ?> "</h3>
+            <?php if (!$pharmacies) : ?>
+              <p class="mb-0">Aucune pharmacie n'a ce produit en stock pour le moment.</p>
+            <?php endif; ?>
           </div>
         </div>
       </div>
@@ -131,23 +141,11 @@ if (!$rows) {
                 <?php
 
 
-while ($row = mysqli_fetch_assoc($result)) {
-  $id_phar = $row['id'];
-  $nom = $row['nom_pharmacie'];
-  $lat = $row['latitude'];
-  $lon = $row['longitude'];
-
-  // Check if the pharmacist has the specific product with quantity greater than 0
-  $productQuery = "SELECT * FROM produit_dans_pharmacie WHERE id = $id_phar AND id_prod = $id_prod AND quantite > 0";
-  $productResult = mysqli_query($conn, $productQuery);
-  $hasProduct = mysqli_num_rows($productResult) > 0;
-
-  if ($hasProduct) {
-    $id_phar = (int) $id_phar;
-    $coords = json_encode([(float) $lat, (float) $lon]);
-    $popup = json_encode('<a href="pharmacy.php?id=' . $id_phar . '">' . h($nom) . '</a>', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
-    echo "var marker$id_phar = L.marker($coords).addTo(map); marker$id_phar.bindPopup($popup).on('click', function() { window.location.href = 'pharmacy.php?id=$id_phar'; }).openPopup();";
-  }
+foreach ($pharmacies as $row) {
+  $id_phar = (int) $row['id'];
+  $coords = json_encode([(float) $row['latitude'], (float) $row['longitude']]);
+  $popup = json_encode('<a href="pharmacy.php?id=' . $id_phar . '">' . h($row['nom_pharmacie']) . '</a>', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+  echo "var marker$id_phar = L.marker($coords).addTo(map); marker$id_phar.bindPopup($popup).on('click', function() { window.location.href = 'pharmacy.php?id=$id_phar'; }).openPopup();";
 }
 ?>
 
