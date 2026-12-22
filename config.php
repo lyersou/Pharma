@@ -96,21 +96,9 @@ if (!function_exists('h')) {
         }
     }
 
-    // Failed attempts are counted per key over 15 minutes. Each check passes
-    // its keys with their limit; when one key reaches its limit, further
-    // attempts are refused until the 15 minutes are over.
-    function attempts_blocked($conn, $limits)
-    {
-        $window = time() - 900;
-        foreach ($limits as $key => $limit) {
-            $stmt = login_attempts_query($conn, "SELECT attempts FROM login_attempts WHERE attempt_key = ? AND first_attempt > ?", "si", $key, $window);
-            $attempt = $stmt ? mysqli_fetch_assoc(mysqli_stmt_get_result($stmt)) : null;
-            if ($attempt && $attempt['attempts'] >= $limit) {
-                return true;
-            }
-        }
-        return false;
-    }
+    // Attempts are counted per key over 15 minutes. Each check passes its keys
+    // with their limit; when one key goes over its limit, further attempts are
+    // refused until the 15 minutes are over (see attempts_start()).
 
     // Count one failed attempt for every key (the count restarts after 15 minutes)
     function attempts_record_failure($conn, $limits)
