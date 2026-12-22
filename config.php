@@ -426,6 +426,29 @@ if (!function_exists('h')) {
         }
         return $name;
     }
+
+    // The message to show when save_uploaded_image() returned null: a file
+    // that is too large or arrived incomplete is not the same as a bad format.
+    function image_upload_error($file)
+    {
+        $error = isset($file['error']) ? $file['error'] : UPLOAD_ERR_NO_FILE;
+        if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+            return "Image trop lourde (" . ini_get('upload_max_filesize') . " maximum).";
+        }
+        if ($error === UPLOAD_ERR_PARTIAL) {
+            return "L'envoi de l'image a été interrompu, veuillez réessayer.";
+        }
+        return 'Image invalide (jpg, png, gif ou webp)';
+    }
+
+    // True when a form was sent but PHP dropped all of it because the request
+    // was larger than post_max_size ($_POST and $_FILES are then empty).
+    function post_too_large()
+    {
+        return isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST'
+            && empty($_POST) && empty($_FILES)
+            && isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > 0;
+    }
 }
 
 

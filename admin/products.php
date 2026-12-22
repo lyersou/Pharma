@@ -4,6 +4,12 @@ include '../config.php';
 // Logged-in admin only (see current_admin() in config.php)
 $admin = current_admin($conn);
 
+// The form was larger than PHP accepts: say so instead of silently doing nothing
+if (post_too_large()) {
+  header("location: products.php?m=" . urlencode("Envoi trop volumineux : choisissez une image plus légère."));
+  exit;
+}
+
 if (isset($_POST['Ajouter'])) {
   csrf_check();
   $nom = trim(post_string('name'));
@@ -31,7 +37,7 @@ if (isset($_POST['Ajouter'])) {
 
   $image = save_uploaded_image(isset($_FILES['image']) ? $_FILES['image'] : []);
   if ($image === null) {
-    header("location: products.php?m=Image invalide (jpg, png, gif ou webp)");
+    header("location: products.php?m=" . urlencode(image_upload_error($_FILES['image'] ?? [])));
     exit;
   }
 

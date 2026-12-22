@@ -14,6 +14,11 @@ if (mysqli_stmt_num_rows($stmt) === 0) {
   header("Location: products.php?msg=" . urlencode("Ce produit n'existe pas"));
   exit;
 }
+// The form was larger than PHP accepts: say so instead of silently losing the changes
+if (post_too_large()) {
+  header("Location: products.php?msg=" . urlencode("Envoi trop volumineux : choisissez une image plus légère."));
+  exit;
+}
 if (isset($_POST['Modifier'])) {
   csrf_check();
   $nom = trim(post_string('name'));
@@ -44,7 +49,7 @@ if (isset($_POST['Modifier'])) {
     // A new image was uploaded
     $image = save_uploaded_image(isset($_FILES['image']) ? $_FILES['image'] : []);
     if ($image === null) {
-      header("Location: products.php?msg=Image invalide (jpg, png, gif ou webp)");
+      header("Location: products.php?msg=" . urlencode(image_upload_error($_FILES['image'])));
       exit;
     }
   } else {
