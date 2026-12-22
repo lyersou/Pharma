@@ -1,14 +1,14 @@
 <?php
-include 'config.php';
+include '../config.php';
 if (!isset($_SESSION['id'])) {
-    header('location:interface.php');
+    header('location:dashboard.php');
 }
 if (!empty($_SESSION["id"])) {
     $id = $_SESSION["id"];
     $result = mysqli_query($conn, "SELECT * FROM `pharmacien` WHERE id = $id");
     $row = mysqli_fetch_assoc($result);
 } else {
-    header("Location: index.php");
+    header("Location: ../index.php");
 }
 $id_phar= $row["id"];
 $nom = $row["nom"];
@@ -34,13 +34,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link href="https://fonts.googleapis.com/css?family=Rubik:400,700|Crimson+Text:400,400i" rel="stylesheet">
-    <link rel="stylesheet" href="fonts/icomoon/style.css">
-    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="../fonts/icomoon/style.css">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
     
-    <link rel="stylesheet" href="css/owl.carousel.min.css">
+    <link rel="stylesheet" href="../assets/css/owl.carousel.min.css">
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 <body>
     <div class="site-wrap">
@@ -49,15 +49,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="logo">
                         <div class="site-logo">
-                            <a href="index.php"><img src="images/pharma1.png" alt="Image" width="60"></a>
+                            <a href="../index.php"><img src="../assets/images/pharma1.png" alt="Image" width="60"></a>
                         </div>
                     </div>
                     <div class="icons">
                         <a href="#" class="dropdown-toggle " data-toggle="dropdown"><?php echo strtoupper("$nom $prenom "); ?></a>
                         <ul class="dropdown-menu">
                             <ul class="dropdown">
-                                <li><a href="modifierph.php?id=<?php echo "$id_phar"; ?>" >Modifier votre compte</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</li>
-                                <li><a href="logoutph.php">Se déconnecter</a></li>
+                                <li><a href="edit-profile.php?id=<?php echo "$id_phar"; ?>" >Modifier votre compte</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</li>
+                                <li><a href="logout.php">Se déconnecter</a></li>
                             </ul>
                         </ul>
                     </div>
@@ -106,7 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
                                     ?>
                                             <tr>
                                                 <td class="product-thumbnail">
-                                                    <?php echo '<img src="./images/' . $img . '" alt="Image" height=200px width=230px>'; ?>
+                                                    <?php echo '<img src="../assets/images/' . $img . '" alt="Image" height=200px width=230px>'; ?>
                                                 </td>
                                                 <td class="product-name">
                                                     <h3><?php echo $nom_prod; ?></h3>
@@ -145,15 +145,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
                 <div class="row pt-5 mt-5 text-center">
                     <div class="col-md-12">
                         <p>
-                            Bienvenue à <a href="index.php" target="_blank">Pharma </a><i class="icon-heart" aria-hidden="true"></i>
+                            Bienvenue à <a href="../index.php" target="_blank">Pharma </a><i class="icon-heart" aria-hidden="true"></i>
                         </p>
                     </div>
                 </div>
             </div>
         </footer>
     </div>
-    <script src="js/jquery-3.3.1.min.js"></script>
-    <script src="js/popper.min.js"></script>
-    <script src="js/bootstrap.min.js"></script>
+    <script src="../assets/js/jquery-3.3.1.min.js"></script>
+    <script src="../assets/js/popper.min.js"></script>
+    <script src="../assets/js/bootstrap.min.js"></script>
 </body>
 </html>

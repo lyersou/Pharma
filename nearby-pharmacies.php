@@ -24,8 +24,8 @@ $rows = mysqli_fetch_assoc($results);
   <link href="https://fonts.googleapis.com/css?family=Rubik:400,700|Crimson+Text:400,400i" rel="stylesheet">
   <link rel="stylesheet" href="fonts/icomoon/style.css">
 
-  <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/owl.carousel.min.css">
+  <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/owl.carousel.min.css">
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"
      integrity="sha256-kLaT2GOSpHechhsozzB+flnD+zUyjE2LlfWPgU04xyI="
@@ -47,8 +47,8 @@ $rows = mysqli_fetch_assoc($results);
      integrity="sha256-WBkoXOwTeyKclOHuWtc+i2uENFpDZ9YPdf5Hf+D7ewM="
      crossorigin=""></script>
 
-  <link rel="stylesheet" href="css/aos.css">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="assets/css/aos.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
 <body>
@@ -58,14 +58,14 @@ $rows = mysqli_fetch_assoc($results);
         <div class="d-flex align-items-center justify-content-between">
           <div class="logo">
             <div class="site-logo">
-              <a href="index.php"><img src="images/pharma1.png" alt="Image" width="60"></a>
+              <a href="index.php"><img src="assets/images/pharma1.png" alt="Image" width="60"></a>
             </div>
           </div>
           <div class="main-nav d-none d-lg-block">
             <nav class="site-navigation text-right text-md-center">
               <ul class="site-menu js-clone-nav d-none d-lg-block">
                 <li class="active"><a href="index.php">Accueil</a></li>
-                <li><a href="shop.php">Produits</a></li>
+                <li><a href="products.php">Produits</a></li>
                 <li><a href="pharmacies.php">Pharmacies</a></li>
               </ul>
             </nav>
@@ -77,7 +77,7 @@ $rows = mysqli_fetch_assoc($results);
                   <li><a href="#" class="dropdown-toggle " data-toggle="dropdown">S'inscrire</a>
                     <ul class="dropdown-menu">
                       <ul class="dropdown">
-                        <li><a href="registerph.php">Pharmacien</a></li>
+                        <li><a href="pharmacist/register.php">Pharmacien</a></li>
                       </ul>
                     </ul>
                     <a href="#" class="site-menu-toggle js-menu-toggle ml-3 d-inline-block d-lg-none"><span class="icon-menu"></span></a>
@@ -85,7 +85,7 @@ $rows = mysqli_fetch_assoc($results);
                   <li><a href="#" class="dropdown-toggle " data-toggle="dropdown">Se connecter</a>
                     <ul class="dropdown-menu">
                       <ul class="dropdown">
-                        <li><a href="loginph.php">Pharmacien</a></li>
+                        <li><a href="pharmacist/login.php">Pharmacien</a></li>
                       </ul>
                     </ul>
                     <a href="#" class="site-menu-toggle js-menu-toggle ml-3 d-inline-block d-lg-none"><span class="icon-menu"></span></a>
@@ -142,7 +142,7 @@ while ($row = mysqli_fetch_assoc($result)) {
   $hasProduct = mysqli_num_rows($productResult) > 0;
 
   if ($hasProduct) {
-    echo "var marker$id_phar = L.marker([$lon, $lat]).addTo(map); marker$id_phar.bindPopup('<a href=\"pharmacie-single.php?id=$id_phar\">$nom</a>').on('click', function() { window.location.href = 'pharmacie-single.php?id=$id_phar'; }).openPopup();";
+    echo "var marker$id_phar = L.marker([$lon, $lat]).addTo(map); marker$id_phar.bindPopup('<a href=\"pharmacy.php?id=$id_phar\">$nom</a>').on('click', function() { window.location.href = 'pharmacy.php?id=$id_phar'; }).openPopup();";
   }
 }
 ?>
@@ -169,9 +169,9 @@ while ($row = mysqli_fetch_assoc($result)) {
     </footer>
   </div>
 
-  <script src="js/jquery-3.3.1.min.js"></script>
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.min.js"></script>
+  <script src="assets/js/jquery-3.3.1.min.js"></script>
+  <script src="assets/js/popper.min.js"></script>
+  <script src="assets/js/bootstrap.min.js"></script>
 </body>
 
 </html>

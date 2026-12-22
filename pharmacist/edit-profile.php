@@ -1,12 +1,12 @@
 <?php
-include 'config.php';
+include '../config.php';
 
 if (!empty($_SESSION["id"])) {
   $id = $_SESSION["id"];
   $result = mysqli_query($conn, "SELECT * FROM `pharmacien` WHERE id = $id");
   $row = mysqli_fetch_assoc($result);
 } else {
-  header("Location: index.php");
+  header("Location: ../index.php");
 }
 
 $username = $row['username'];
@@ -39,7 +39,7 @@ if (isset($_POST["submit"])) {
     if ($password == $confirmpassword) {
       $query = "UPDATE `pharmacien` SET username='$username', password='$password', nom='$nom', prenom='$prenom', adresse='$address', email='$email', num_tel='$num_tele', nom_pharmacie='$nomph', longitude='$long', latitude='$lati' WHERE id='$id'";
       mysqli_query($conn, $query);
-      header("Location: interface.php?id=$id");
+      header("Location: dashboard.php?id=$id");
       echo "<script> alert('Modification réussie'); </script>";
     } else {
       echo "<script> alert('Le mot de passe ne correspond pas'); </script>";
@@ -60,13 +60,13 @@ if (isset($_POST["submit"])) {
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
   <link href="https://fonts.googleapis.com/css?family=Rubik:400,700|Crimson+Text:400,400i" rel="stylesheet">
-  <link rel="stylesheet" href="fonts/icomoon/style.css">
+  <link rel="stylesheet" href="../fonts/icomoon/style.css">
 
-  <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/owl.carousel.min.css">
+  <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/css/owl.carousel.min.css">
   
 
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
 
 </head>
 
@@ -78,13 +78,13 @@ if (isset($_POST["submit"])) {
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="logo">
                         <div class="site-logo">
-                            <a href="index.php"><img src="images/pharma1.png" alt="Image" width="60"></a>
+                            <a href="../index.php"><img src="../assets/images/pharma1.png" alt="Image" width="60"></a>
                         </div>
                     </div>
                     <div class="main-nav d-none d-lg-block">
             <nav class="site-navigation text-right text-md-center" >
               <ul class="site-menu js-clone-nav d-none d-lg-block">
-                <li class="active"><a href="interface.php?id=<?php echo "$id"; ?>">Retour à votre espace</a></li>
+                <li class="active"><a href="dashboard.php?id=<?php echo "$id"; ?>">Retour à votre espace</a></li>
               </ul>
             </nav>
           </div>
@@ -92,8 +92,8 @@ if (isset($_POST["submit"])) {
                         <a href="#" class="dropdown-toggle " data-toggle="dropdown"><?php echo strtoupper("$nom $prenom "); ?></a>
                         <ul class="dropdown-menu">
                             <ul class="dropdown">
-                                <li><a href="modifierph.php?id=<?php echo "$id"; ?>" >Modifier votre compte</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</li>
-                                <li><a href="logoutph.php">Se deconnecter</a></li>
+                                <li><a href="edit-profile.php?id=<?php echo "$id"; ?>" >Modifier votre compte</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</li>
+                                <li><a href="logout.php">Se deconnecter</a></li>
                             </ul>
                         </ul>
                         <a href="#" class="site-menu-toggle js-menu-toggle ml-3 d-inline-block d-lg-none"><span
@@ -189,7 +189,7 @@ if (isset($_POST["submit"])) {
         <div class="row pt-5 mt-5 text-center">
           <div class="col-md-12">
             <p>
-            Bienvenue à <a href="index.php" target="_blank">Pharma </a><i class="icon-heart" aria-hidden="true"></i>
+            Bienvenue à <a href="../index.php" target="_blank">Pharma </a><i class="icon-heart" aria-hidden="true"></i>
            </p>
           </div>
 
@@ -197,10 +197,10 @@ if (isset($_POST["submit"])) {
       </div>
     </footer>
   </div>
-  <script src="js/jquery-3.3.1.min.js"></script>
+  <script src="../assets/js/jquery-3.3.1.min.js"></script>
   
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.min.js"></script>
+  <script src="../assets/js/popper.min.js"></script>
+  <script src="../assets/js/bootstrap.min.js"></script>
 
 </body>
 

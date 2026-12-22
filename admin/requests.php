@@ -14,14 +14,14 @@ if (!isset($_SESSION['id_admin'])) {
             $select= "UPDATE pharmacien SET état = 'validé' WHERE id='$id' ";
             $resuLt=mysqli_query($conn,$select);
 
-            header("Location:pharmacien.php?msgg=Le Pharmacien est validé");
+            header("Location:pharmacists.php?msgg=Le Pharmacien est validé");
             
          } 
          if (isset($_POST['supprimer'])){
           $id = $_POST['id'];
           $select= "DELETE FROM pharmacien WHERE id='$id' ";
           $resut=mysqli_query($conn,$select);
-          header("Location:demande.php?msg=Suppression terminée");
+          header("Location:requests.php?msg=Suppression terminée");
          } 
         ?>
 
