@@ -4,6 +4,7 @@ if(!empty($_SESSION["id"])){
   
 }
 if (isset($_POST["submit"])){
+  csrf_check();
   $username = $_POST['username'];
   $password = $_POST['password'];
   $confirmpassword = $_POST['cpassword'];
@@ -129,7 +130,7 @@ if (isset($_POST["submit"])){
           </div>
           <div class="col-md-12">
     
-            <form action="#" method="post">
+            <form action="#" method="post"><?php echo csrf_field(); ?>
     
               <div class="p-6 p-lg-5 ">
                 <div class="form-group row">

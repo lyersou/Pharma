@@ -6,6 +6,7 @@ include  '../config.php';
 
  }
  if (isset ($_POST["submit"])){
+   csrf_check();
   $username = $_POST["username"];
   $password = $_POST["password"];
 
@@ -134,7 +135,7 @@ include  '../config.php';
           </div>
           <div class="col-md-12">
     
-            <form action="" method="post">
+            <form action="" method="post"><?php echo csrf_field(); ?>
     
               <div class="p-6 p-lg-5 ">
                 <div class="form-group row">

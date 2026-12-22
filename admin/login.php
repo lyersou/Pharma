@@ -10,6 +10,7 @@ if(!empty($_SESSION["id_admin"])){
  }
 
  if (isset ($_POST["submit"])){
+   csrf_check();
   $username = $_POST["username"];
   $password = $_POST["password"];
   $stmt = mysqli_prepare($conn, "SELECT * FROM `admin` WHERE username = ?");
@@ -68,7 +69,7 @@ echo'
       <br><br>
 			<h4>Bienvenue notre Admin</h4>  
 			<p class="message"></p>
-			<form method="post">
+			<form method="post"><?php echo csrf_field(); ?>
 			  <div class="form-group">
 			    <label for="text">Nom utilisateur</label>
 			    <input type="text" class="form-control" placeholder="Nom utilisateur" name="username">

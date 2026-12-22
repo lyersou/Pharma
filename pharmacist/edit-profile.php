@@ -100,7 +100,7 @@ if (isset($_POST["submit"])) {
                         <ul class="dropdown-menu">
                             <ul class="dropdown">
                                 <li><a href="edit-profile.php?id=<?php echo "$id"; ?>" >Modifier votre compte</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</li>
-                                <li><a href="logout.php">Se deconnecter</a></li>
+                                <li><form method="POST" action="logout.php" style="display:inline; margin:0"><?php echo csrf_field(); ?><button type="submit" style="background:none; border:none; padding:0; color:inherit; font:inherit; cursor:pointer">Se deconnecter</button></form></li>
                             </ul>
                         </ul>
                         <a href="#" class="site-menu-toggle js-menu-toggle ml-3 d-inline-block d-lg-none"><span

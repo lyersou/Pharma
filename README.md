@@ -112,7 +112,7 @@ Launch WampServer and wait until its tray icon is **green** (all services runnin
 
 This creates the 5 tables and fills them with sample data (categories, products, pharmacies and accounts).
 
-> Already imported an older copy of `pharmaa.sql`? Its pharmacies have latitude and longitude swapped. Run `database/fix-coordinates.sql` once in the **SQL** tab of the `pharmaa` database, or import `pharmaa.sql` again.
+> Already imported an older copy of `pharmaa.sql`? Its pharmacies have latitude and longitude swapped. Run `database/fix-coordinates.sql` in the **SQL** tab of the `pharmaa` database (it only changes swapped rows, so it is safe to run again), or import `pharmaa.sql` again.
 
 ### Step 4 – Check the database connection
 The connection is set in [`config.php`](config.php):

@@ -4,7 +4,7 @@
   <ul class="navbar-nav px-3">
     <li class="nav-item text-nowrap">
 
-    <a class="nav-link" href="logout.php">Logout</a>
+    <form method="POST" action="logout.php" class="m-0"><?php echo csrf_field(); ?><button type="submit" class="nav-link btn btn-link">Logout</button></form>
 	    	
        
     </li>
