@@ -15,7 +15,18 @@ if(!isset($_SESSION))
     ]);
     session_start();
 }
+try {
 $conn = mysqli_connect($servername='localhost:3307', 'root', $password='',$db='pharmaa');
+} catch (mysqli_sql_exception $e) {
+    $conn = false; // PHP 8.1+ throws instead of returning false
+}
+if (!$conn) {
+    // A readable message instead of a PHP error that shows file paths
+    http_response_code(503);
+    exit('Connexion à la base de données impossible. Vérifiez que MySQL est démarré et les paramètres de config.php.');
+}
+// Exchange text with MySQL in UTF-8, so accents (é, è…) are stored and read correctly
+mysqli_set_charset($conn, 'utf8mb4');
 
 if (!function_exists('h')) {
     // Escape a value before printing it in HTML.
