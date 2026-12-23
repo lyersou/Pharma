@@ -15,12 +15,24 @@ CREATE TABLE IF NOT EXISTS `login_attempts` (
   `attempt_key` char(64) NOT NULL,
   `attempts` int NOT NULL,
   `first_attempt` bigint NOT NULL,
-  PRIMARY KEY (`attempt_key`)
+  PRIMARY KEY (`attempt_key`),
+  KEY `idx_first_attempt` (`first_attempt`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_bin;
 
 -- A table created by an older copy of this script used an INT, which cannot
 -- hold times after January 2038 (safe to run again)
 ALTER TABLE `login_attempts` MODIFY `first_attempt` bigint NOT NULL;
+
+-- Index on the attempt time, so deleting old attempts on every login stays
+-- fast (safe to run again)
+SET @sql = IF(
+  (SELECT COUNT(*) FROM information_schema.statistics
+   WHERE table_schema = DATABASE() AND table_name = 'login_attempts' AND index_name = 'idx_first_attempt') = 0,
+  'ALTER TABLE `login_attempts` ADD KEY `idx_first_attempt` (`first_attempt`)',
+  'DO 0');
+PREPARE upgrade_step FROM @sql;
+EXECUTE upgrade_step;
+DEALLOCATE PREPARE upgrade_step;
 
 -- --------------------------------------------------------
 -- 2. Pharmacy coordinates
