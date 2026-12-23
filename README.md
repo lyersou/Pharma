@@ -6,84 +6,62 @@ Pharma Finder is a dynamic website that helps people **find a medicine and the n
 - A **pharmacist** creates an account, fills in their pharmacy's information (name, address, GPS position) and keeps the list of products and quantities they sell up to date.
 - An **administrator** validates pharmacist sign-ups, manages the pharmacists, and manages the catalogue of medicines/products and their categories.
 
-The site's interface is in **French**. Code, file names and this documentation are in English.
+The site's interface is in **French**.
+
+Built with plain **PHP** and **MySQL**, Bootstrap 4, and Leaflet + OpenStreetMap for the maps.
 
 ---
 
 ## Table of contents
 
 1. [Features](#1-features)
-2. [Tech stack](#2-tech-stack)
-3. [Requirements](#3-requirements)
-4. [Installation and running](#4-installation-and-running)
-5. [How to use the site](#5-how-to-use-the-site)
-6. [Project structure](#6-project-structure)
-7. [Architecture](#7-architecture)
-8. [Database](#8-database)
-9. [UML diagrams](#9-uml-diagrams)
-10. [Screenshots](#10-screenshots)
-11. [Author](#11-author)
+2. [Installation and running](#2-installation-and-running)
+3. [Project structure](#3-project-structure)
+4. [Database](#4-database)
+5. [Screenshots](#5-screenshots)
+6. [Author](#6-author)
 
 ---
 
 ## 1. Features
 
 ### Visitor (no account)
-| Feature | Page |
-|---|---|
-| Search medicines / products by name | `index.php` → `search.php?term=` |
-| Browse all products (paginated) | `products.php` |
-| See one product's details | `product.php?id_prod=` |
-| See on a map the pharmacies that have a product in stock | `nearby-pharmacies.php?id_prod=` |
-| Browse all pharmacies and see one pharmacy's details | `pharmacies.php`, `pharmacy.php?id=` |
-| Map of all pharmacies on the home page | `index.php` |
-| Sign up as a pharmacist | `pharmacist/register.php` |
+- Search medicines and products by name
+- Browse all products and see one product's details
+- See on a map the pharmacies that have a product in stock
+- Browse all pharmacies and see one pharmacy's address, phone and location
+- Sign up as a pharmacist
 
 ### Pharmacist (account)
-| Feature | Page |
-|---|---|
-| Log in / log out | `pharmacist/login.php`, `pharmacist/logout.php` |
-| Choose the products sold in their pharmacy and enter the quantity of each | `pharmacist/dashboard.php` |
-| Edit their personal and pharmacy information (name, address, phone, GPS position…) | `pharmacist/edit-profile.php` |
+- Choose the products sold in their pharmacy and enter the quantity of each
+- Edit their personal and pharmacy information (name, address, phone, GPS position…)
+
+How a pharmacist joins:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending : Sign up
+    Pending --> Validated : Admin accepts
+    Pending --> [*] : Admin refuses
+    Validated --> Deactivated : Admin deactivates
+    Deactivated --> Validated : Admin reactivates
+```
+
+A pending pharmacist cannot log in. Once validated, their pharmacy appears on the public maps.
 
 ### Administrator
-| Feature | Page |
-|---|---|
-| Log in / log out | `admin/login.php`, `admin/logout.php` |
-| Validate or refuse new pharmacist sign-up requests | `admin/requests.php` |
-| List pharmacists, activate / deactivate them | `admin/pharmacists.php`, `admin/toggle-pharmacist.php` |
-| Add products, list them, activate / deactivate (archive) them | `admin/products.php`, `admin/toggle-product.php` |
-| Edit a product | `admin/edit-product.php?modifier=` |
-| See product categories | `admin/categories.php` |
+- Accept or refuse new pharmacist sign-ups (menu *Demandes*)
+- Activate or deactivate pharmacists (menu *Pharmaciens*)
+- Add, edit, activate or deactivate products (menu *Produits*)
+- See product categories
 
-> Products and pharmacists are **deactivated instead of deleted** ("archiving"). This keeps the database consistent: a product a pharmacy already sells is never lost.
+> Products and pharmacists are **deactivated instead of deleted**, so a product a pharmacy already sells is never lost.
 
 ---
 
-## 2. Tech stack
+## 2. Installation and running
 
-| Layer | Technology | Role |
-|---|---|---|
-| Server environment | **WampServer** (Windows + Apache + MySQL + PHP) | Runs everything locally |
-| Back end | **PHP** (procedural, `mysqli`) | Page logic, sessions, database queries |
-| Database | **MySQL** + **phpMyAdmin** | Data storage and administration |
-| UI framework | **Bootstrap 4.6** (JavaScript), jQuery 3.7, Owl Carousel | Layout and components |
-| Maps | **Leaflet** + **OpenStreetMap** tiles (loaded from a CDN) | Pharmacy maps |
-| Modelling | **UML** | Use case, class and sequence diagrams |
-
-There is no framework, no Composer and no npm: plain PHP files served by Apache.
-
----
-
-## 3. Requirements
-
-**WampServer 3.x** (Apache, PHP 7.4 or 8.x, MySQL 8, phpMyAdmin): <https://www.wampserver.com>
-
-On Linux or macOS, use **XAMPP**, **MAMP** or **LAMP** instead: any Apache + PHP + MySQL setup works.
-
----
-
-## 4. Installation and running
+You need **WampServer 3.x** (PHP 7.4 or 8.x): <https://www.wampserver.com>. On Linux or macOS, use XAMPP, MAMP or LAMP instead.
 
 ### Step 1 – Get the code
 Clone the repository (or download the ZIP) into the web folder of WampServer:
@@ -93,32 +71,16 @@ cd C:\wamp64\www
 git clone https://github.com/lyersou/pharma-finder.git pharma-finder
 ```
 
-You should now have `C:\wamp64\www\pharma-finder\index.php`.
-
 ### Step 2 – Start WampServer
-Launch WampServer and wait until its tray icon is **green** (all services running).
+Launch WampServer and wait until its tray icon is **green**.
 
 ### Step 3 – Create the database
 1. Open phpMyAdmin: <http://localhost/phpmyadmin>
-2. Create a new database named **`pharmaa`** (collation `utf8mb4_general_ci` or the default).
+2. Create a new database named **`pharmaa`**.
 3. Select it, open the **Import** tab, choose `database/pharmaa.sql`, then click **Import**.
 
-This creates the 6 tables and fills them with sample data (categories, products, pharmacies and accounts).
-
-> Already imported an older copy of `pharmaa.sql`? Run `database/upgrade.sql` in the **SQL** tab of the `pharmaa` database, or import `pharmaa.sql` again. The upgrade swaps back the reversed pharmacy coordinates, fixes product prices written with a comma, adds the `login_attempts` table and makes usernames and emails unique. It only changes what is still out of date, so it is safe to run again.
-
 ### Step 4 – Check the database connection
-The connection is set in [`config.php`](config.php):
-
-```php
-$dbHost = getenv('DB_HOST') ?: 'localhost';
-$dbPort = (int) (getenv('DB_PORT') ?: 3307);
-$dbUser = getenv('DB_USER') ?: 'root';
-$dbPass = getenv('DB_PASS') ?: '';
-$dbName = getenv('DB_NAME') ?: 'pharmaa';
-```
-
-Change the value after `?:` on the line you need (or set the environment variable of the same name).
+The connection is set at the top of [`config.php`](config.php). Change it if needed:
 
 | Setting | Default value | Change it if… |
 |---|---|---|
@@ -144,7 +106,7 @@ Change the value after `?:` on the line you need (or set the environment variabl
 | Pharmacist | `pharmacist07` | `Pharma#Demo2023` | Pending: waits in the admin's *Demandes* list |
 | Pharmacist | `pharmacist02` | `Pharma#Demo2023` | Deactivated: cannot log in |
 
-The sample data has 10 pharmacist accounts, `pharmacist01` to `pharmacist10`, all with the password `Pharma#Demo2023`. Emails and phone numbers in the sample data are fake (`…@example.com`, `000…`). Passwords are stored as hashes (`password_hash`): the plain-text passwords in the sample data are replaced by a hash the first time each account logs in.
+The sample data has 10 pharmacist accounts, `pharmacist01` to `pharmacist10`, all with the password `Pharma#Demo2023`. All names, addresses, emails and phone numbers in it are fake.
 
 > ⚠️ These are **demo accounts for local testing only**. They are published in this README, so change every password (and create your own admin) before putting the site on a real server.
 
@@ -154,473 +116,46 @@ The sample data has 10 pharmacist accounts, `pharmacist01` to `pharmacist10`, al
 |---|---|
 | *Connexion à la base de données impossible* | Wrong port in `config.php` (3307 vs 3306), or MySQL is not started |
 | `Unknown database 'pharmaa'` | Create the database and import `database/pharmaa.sql` (Step 3) |
-| Accents look broken (`Ã©`) | Import the SQL file with UTF-8 encoding |
-| Maps do not show, or the fonts look different | You are offline: the Leaflet maps, the map images (OpenStreetMap) and the fonts (Google Fonts) come from the internet. Everything else, Bootstrap and jQuery included, is in the project |
-| Uploaded product image does not show | Check that `assets/images/` is writable by Apache |
-| A pharmacist cannot log in | Their sign-up is still pending – accept it in *Demandes* – or the admin deactivated the account – reactivate it in *Pharmaciens* |
-| A pharmacy does not appear on the maps | It must be **validated** by the admin (*Demandes*) **and** active |
-| *Internal Server Error* on every page | Apache does not allow the `.htaccess` file: in WampServer, *Apache* → *httpd.conf*, set `AllowOverride All` for the `www` folder (the default). Do not delete `.htaccess`: it stops visitors from downloading the database file and the `.git` folder |
+| Maps do not show | You are offline: the maps come from the internet |
+| A pharmacist cannot log in | Their sign-up is still pending – accept it in *Demandes* – or the account is deactivated – reactivate it in *Pharmaciens* |
+| A pharmacy does not appear on the maps | It must be **validated** (*Demandes*) **and** active |
+| *Internal Server Error* on every page | In WampServer, *Apache* → *httpd.conf*, set `AllowOverride All` for the `www` folder. Do not delete `.htaccess`: it protects the database file and the `.git` folder |
 
 ---
 
-## 5. How to use the site
-
-### Visitor: find a medicine
-1. On the home page, type a medicine name in the search bar.
-2. Open a result to see its details (category, type, price, description).
-3. Click the button to see on a map the **pharmacies that have it in stock** (quantity > 0).
-4. Open a pharmacy to see its address, phone number and location.
-
-### Pharmacist: join and publish your stock
-```mermaid
-stateDiagram-v2
-    [*] --> Pending : Sign up (pharmacist/register.php)
-    Pending --> Validated : Admin accepts (admin/requests.php)
-    Pending --> [*] : Admin refuses (request deleted)
-    Validated --> Deactivated : Admin deactivates
-    Deactivated --> Validated : Admin reactivates
-    Validated --> Validated : Pharmacist updates products and profile
-```
-1. Sign up with your personal information, pharmacy name, address and GPS position (longitude / latitude). The request starts as **pending** (`état = 'en attente'`).
-2. Wait for the admin to **validate** the request (`état = 'validé'`): until then you cannot log in. After that, your pharmacy appears on the public maps.
-3. In your dashboard, pick the products you sell and enter their quantities.
-4. Use *Edit profile* to change your information at any time.
-
-### Admin: manage the platform
-1. Log in at `admin/login.php`.
-2. **Requests** (menu *Demandes*): accept or refuse new pharmacists.
-3. **Pharmacists** (menu *Pharmaciens*): activate / deactivate pharmacists.
-4. **Products** (menu *Produits*): add a product (name, category, type, price, description, image), edit it, activate / deactivate it.
-
----
-
-## 6. Project structure
+## 3. Project structure
 
 ```
 pharma-finder/
-├── index.php                 Home page: search bar, latest products, map of pharmacies
-├── products.php              List of all products (paginated)
-├── product.php               One product's details            (?id_prod=)
-├── search.php                Search results                   (?term=)
-├── pharmacies.php            List of all pharmacies (paginated)
-├── pharmacy.php              One pharmacy's details           (?id=)
-├── nearby-pharmacies.php     Map of pharmacies that have a product (?id_prod=)
-├── config.php                Database connection + session start (included by every page)
-│
-├── pharmacist/               Pharmacist area
-│   ├── register.php          Create a pharmacist account (pending until the admin validates it)
-│   ├── login.php
-│   ├── dashboard.php         Manage the products and quantities of their pharmacy
-│   ├── edit-profile.php      Edit pharmacist / pharmacy information
-│   └── logout.php
-│
-├── admin/                    Administration area
-│   ├── index.php             Admin dashboard / account
-│   ├── login.php
-│   ├── logout.php
-│   ├── requests.php          Pending pharmacist sign-up requests (validate / delete)
-│   ├── pharmacists.php       All pharmacists (activate / deactivate)
-│   ├── products.php          Products management (add, list)
-│   ├── edit-product.php      Edit a product                   (?modifier=)
-│   ├── categories.php        Product categories
-│   ├── toggle-pharmacist.php Action: activate / deactivate a pharmacist
-│   ├── toggle-product.php    Action: activate / deactivate a product
-│   └── includes/             Shared admin layout (top, navbar, sidebar, footer)
-│
-├── assets/
-│   ├── css/                  Bootstrap, Owl Carousel, site style, admin dashboard style
-│   ├── js/                   jQuery, Popper, Bootstrap
-│   └── images/               Site images + product/pharmacy images (uploads are saved here)
-│
-├── database/
-│   ├── pharmaa.sql           MySQL dump: structure + sample data
-│   └── upgrade.sql           Brings a database imported from an older pharmaa.sql up to date
-│
-└── docs/
-    ├── diagrams/             UML diagrams (original images)
-    └── screenshots/          Screenshots of the main pages
+├── *.php          Public pages (home, search, products, pharmacies, maps)
+├── config.php     Database connection and shared functions
+├── pharmacist/    Pharmacist area (sign-up, login, dashboard, profile)
+├── admin/         Administration area
+├── assets/        CSS, JavaScript and images (uploaded product images go in assets/images/)
+├── database/      pharmaa.sql (structure + sample data)
+└── docs/          UML diagrams and screenshots
 ```
-
-**Path rules** (important if you add pages):
-- Root pages use `config.php` and `assets/...`.
-- Pages in `pharmacist/` and `admin/` use `../config.php` and `../assets/...`.
-- Product images are stored in the database **by file name only** and served from `assets/images/`.
 
 ---
 
-## 7. Architecture
+## 4. Database
 
-The site is a classic **3-tier web application**: the browser shows the pages, Apache runs the PHP pages, and PHP reads and writes the MySQL database. Each PHP file is both the page and its controller (it handles its own form `POST` and then renders HTML).
+Database **`pharmaa`**, file [`database/pharmaa.sql`](database/pharmaa.sql). The table names are in French:
 
-```mermaid
-flowchart LR
-    subgraph Client["Client – Browser"]
-        V["Visitor"]
-        P["Pharmacist"]
-        A["Admin"]
-    end
-
-    subgraph Server["Server – Apache + PHP (WampServer)"]
-        PUB["Public pages<br/>index, search, products,<br/>product, pharmacies,<br/>pharmacy, nearby-pharmacies"]
-        PH["pharmacist/*<br/>register, login,<br/>dashboard, edit-profile"]
-        AD["admin/*<br/>requests, pharmacists,<br/>products, edit-product,<br/>categories, toggles"]
-        CFG["config.php<br/>DB connection + session"]
-        IMG[("assets/images<br/>uploaded images")]
-    end
-
-    DB[("MySQL<br/>database pharmaa")]
-    CDN["CDNs<br/>Leaflet, Google Fonts,<br/>OpenStreetMap tiles"]
-
-    V --> PUB
-    P --> PH
-    A --> AD
-    PUB --> CFG
-    PH --> CFG
-    AD --> CFG
-    CFG --> DB
-    AD -- "upload product image" --> IMG
-    Client -. "CSS / JS / map tiles" .-> CDN
-```
-
-**Sessions:** `config.php` starts the PHP session. The pharmacist login stores `$_SESSION['id']`, the admin login stores `$_SESSION['id_admin']`; protected pages redirect to their `login.php` when that value is missing.
-
----
-
-## 8. Database
-
-Database name: **`pharmaa`** – 6 tables. File: [`database/pharmaa.sql`](database/pharmaa.sql).
-
-The database and the PHP code keep their original **French** names (renaming them would mean changing the code). Use this table to translate:
-
-| English name (used in this doc) | Table in the database | Content |
-|---|---|---|
-| **Administrator** | `admin` | Administrator accounts |
-| **Category** | `categorie` | Product categories (pain & fever, sleep, mouth & teeth, supplements, face…) |
-| **Product** | `produit` | Medicines and products (each belongs to one category) |
-| **Pharmacist** | `pharmacien` | Pharmacists and their pharmacy (name, address, GPS position, status) |
-| **Product in pharmacy** (stock) | `produit_dans_pharmacie` | Which pharmacy sells which product, and the quantity in stock |
-| **Login attempts** | `login_attempts` | Recent failed logins, to slow down password guessing (technical table, not shown in the diagrams) |
-
-<details>
-<summary><b>Column names glossary (French → English)</b></summary>
-
-| Column | Meaning |
+| Table | Content |
 |---|---|
-| `nom`, `prenom` | last name, first name |
-| `nom_prod`, `nom_cat`, `nom_pharmacie` | product name, category name, pharmacy name |
-| `prix_prod` | product price |
-| `description_prod` | product description |
-| `type_prod` | product type: medicine (`Médicament`) or biopharma |
-| `img` | image file name |
-| `adresse`, `num_tel` | address, phone number |
-| `quantite` | quantity in stock |
-| `produit_activé`, `pharmacie_activé` | is the product / pharmacy active (1) or archived (0) |
-| `état` | sign-up status: `en attente` (pending) or `validé` (validated) |
+| `admin` | Administrator accounts |
+| `categorie` | Product categories |
+| `produit` | Medicines and products (each belongs to one category) |
+| `pharmacien` | Pharmacists and their pharmacy (name, address, GPS position, status) |
+| `produit_dans_pharmacie` | Which pharmacy sells which product, and the quantity in stock |
+| `login_attempts` | Recent failed logins, to slow down password guessing |
 
-</details>
-
-### Relational schema (ER diagram)
-
-```mermaid
-erDiagram
-    categorie ||--o{ produit : "contains"
-    produit ||--o{ produit_dans_pharmacie : "is sold in"
-    pharmacien ||--o{ produit_dans_pharmacie : "sells"
-
-    admin {
-        int id_admin PK
-        varchar username
-        varchar password
-    }
-    categorie {
-        int id_cat PK
-        varchar nom_cat
-    }
-    produit {
-        int id_prod PK
-        int id_cat FK
-        varchar nom_prod
-        varchar prix_prod
-        varchar description_prod
-        varchar img "image file name in assets/images"
-        varchar type_prod "Medicament or Biopharma"
-        tinyint produit_active "column produit_activé: 1 active, 0 archived"
-    }
-    pharmacien {
-        int id PK
-        varchar username
-        varchar password
-        varchar nom
-        varchar prenom
-        varchar adresse
-        varchar email
-        varchar num_tel
-        int pharmacie_active "column pharmacie_activé: 1 active, 0 deactivated"
-        varchar nom_pharmacie
-        varchar longitude
-        varchar latitude
-        varchar etat "column état: en attente or validé"
-    }
-    produit_dans_pharmacie {
-        int id_produit_dans_pharm PK
-        int id FK "pharmacien.id"
-        int id_prod FK "produit.id_prod"
-        varchar quantite
-    }
-```
-
-> Two columns have accents in their real names: `produit_activé`, `pharmacie_activé` and `état`. The diagram writes them without accents because Mermaid does not accept accents in names.
-
-Foreign keys use `ON DELETE CASCADE`: deleting a category deletes its products, and deleting a pharmacist or a product deletes the matching stock rows.
-
-Original image: [`docs/diagrams/relational-schema.png`](docs/diagrams/relational-schema.png)
+The UML diagrams (use cases, class diagram, relational schema, sequence diagrams) are in [`docs/diagrams/`](docs/diagrams/).
 
 ---
 
-## 9. UML diagrams
-
-The system was modelled in **UML** (Unified Modeling Language) from three points of view:
-
-| View | Diagram | What it shows |
-|---|---|---|
-| Functional | Use case diagrams | What each actor can do |
-| Static | Class diagram (conceptual data model, MCD) | The data and how it is related |
-| Dynamic | System sequence diagrams | How the actor and the system talk during one use case |
-
-Below, each diagram is redrawn in **Mermaid** (GitHub shows it directly) with a link to the original diagram image.
-
-### 9.1 Actors
-
-| Actor | Type | Description |
-|---|---|---|
-| **Visitor** | External | Unknown to the site. Browses, searches, finds nearby pharmacies. |
-| **Unregistered pharmacist** | External | A visitor who can also sign up as a pharmacist. |
-| **Pharmacist** | External | Has an account. Manages their pharmacy's information and products. |
-| **Administrator** | Internal | Manages products, categories, pharmacists and sign-up requests. |
-
-> The original diagram images are in French: *Visiteur* = Visitor, *Pharmacien* = Pharmacist, *Gestionnaire* = Administrator, *Produit* = Product, *Catégorie* = Category.
-
-### 9.2 Use case diagrams
-
-#### Visitor and unregistered pharmacist
-Original: [`docs/diagrams/use-case-visitor.png`](docs/diagrams/use-case-visitor.png)
-
-```mermaid
-flowchart LR
-    V(["👤 Visitor"])
-    NP(["👤 Unregistered<br/>pharmacist"])
-    NP -- "is a" --> V
-
-    subgraph S["Pharma Finder website"]
-        UC1(["Search medicines or products"])
-        UC2(["See a medicine's or product's details"])
-        UC3(["Find nearby pharmacies"])
-        UC4(["Sign up as a pharmacist"])
-    end
-
-    V --- UC1
-    V --- UC2
-    V --- UC3
-    NP --- UC4
-```
-
-#### Registered pharmacist
-Original: [`docs/diagrams/use-case-pharmacist.png`](docs/diagrams/use-case-pharmacist.png)
-
-```mermaid
-flowchart LR
-    P(["👤 Registered<br/>pharmacist"])
-
-    subgraph S["Pharma Finder website"]
-        UC1(["Log in"])
-        UC2(["Log out"])
-        UC3(["Fill in and edit the information<br/>of their pharmacy"])
-        UC4(["Update the products they sell<br/>and their quantities"])
-    end
-
-    P --- UC1
-    P --- UC2
-    P --- UC3
-    P --- UC4
-```
-
-#### Administrator
-Original: [`docs/diagrams/use-case-admin.png`](docs/diagrams/use-case-admin.png)
-
-```mermaid
-flowchart LR
-    A(["👤 Administrator"])
-
-    subgraph S["Pharma Finder website"]
-        L1(["Log in"])
-        L2(["Log out"])
-        L3(["Edit their account"])
-
-        M1(["Manage medicines and products"])
-        M1a(["Add"]) -.-> M1
-        M1b(["Edit"]) -.-> M1
-        M1c(["Archive<br/>(activate / deactivate)"]) -.-> M1
-
-        M2(["Manage pharmacists"])
-        M2a(["Add"]) -.-> M2
-        M2b(["Edit"]) -.-> M2
-        M2c(["Archive<br/>(activate / deactivate)"]) -.-> M2
-
-        M3(["Follow pharmacist<br/>sign-up requests"])
-        M3a(["Accept"]) -.-> M3
-        M3b(["Refuse"]) -.-> M3
-    end
-
-    A --- L1
-    A --- L2
-    A --- L3
-    A --- M1
-    A --- M2
-    A --- M3
-```
-
-Dotted arrows are **specialisations**: "Add", "Edit" and "Archive" are kinds of "Manage…". Archiving deactivates an item instead of deleting it, so the database stays consistent.
-
-### 9.3 Class diagram (conceptual data model)
-Original: [`docs/diagrams/class-diagram.png`](docs/diagrams/class-diagram.png)
-
-```mermaid
-classDiagram
-    direction LR
-
-    class Category {
-        id unique
-        name
-    }
-    class Product {
-        id unique
-        name
-        description
-        price
-        image
-        type : ProductType
-        isActive : bool
-    }
-    class ProductType {
-        <<enumeration>>
-        Medicine
-        Biopharma
-    }
-    class Pharmacist {
-        id unique
-        username
-        password
-        lastName
-        firstName
-        address
-        email
-        phoneNumber
-        isValidated : bool
-        pharmacyName
-        longitude
-        latitude
-    }
-    class ProductInPharmacy {
-        availableQuantity
-    }
-    class Administrator {
-        id unique
-        username
-        password
-    }
-
-    Category "1" -- "0..*" Product : contains
-    Product ..> ProductType
-    Product "1" -- "0..*" ProductInPharmacy : is stocked as
-    Pharmacist "1" -- "0..*" ProductInPharmacy : stocks
-```
-
-- A **Product** belongs to exactly one **Category**; a category has 0 or more products.
-- A **Pharmacist** sells many products and a product is sold by many pharmacists (many-to-many). In the original diagram this is an association class; here it is drawn as **ProductInPharmacy**, which links one product to one pharmacist and stores the available quantity.
-- **Administrator** is independent: it only holds the login.
-- In the database this becomes the tables of [section 8](#8-database) (see the name mapping there).
-
-### 9.4 System sequence diagrams
-
-#### Log in (pharmacist)
-Original: [`docs/diagrams/sequence-login.png`](docs/diagrams/sequence-login.png) – code: [`pharmacist/login.php`](pharmacist/login.php)
-
-```mermaid
-sequenceDiagram
-    actor P as Pharmacist
-    participant S as Website
-    participant DB as Database
-
-    P->>S: 1. Enter username and password
-    S->>DB: 2. Check the account exists
-    DB->>DB: 3. Check
-    DB-->>S: 4. Result
-    loop while username or password is wrong
-        S-->>P: 5. Error message
-        P->>S: 6. Enter username and password again
-        S->>DB: 7. Check again
-        DB->>DB: 8. Check
-        DB-->>S: 9. Result
-    end
-    S-->>P: 10. Show the pharmacist's space (dashboard)
-```
-
-#### Add a medicine (administrator)
-Original: [`docs/diagrams/sequence-add-product.png`](docs/diagrams/sequence-add-product.png) – code: [`admin/products.php`](admin/products.php)
-
-```mermaid
-sequenceDiagram
-    actor A as Administrator
-    participant S as Website
-    participant DB as Database
-
-    A->>S: 1. Open Products and click Add
-    S-->>A: 2. Show the add form (categories loaded from the DB)
-    A->>S: 3. Enter name, category, type, price, description, image
-    S->>S: 4. Save the image in assets/images/
-    S->>DB: 5. Is this product name already used?
-    DB-->>S: 6. Result
-    alt name already used
-        S-->>A: 7a. Error message "name already taken"
-    else new name
-        S->>DB: 7b. INSERT the product (active)
-        DB-->>S: 8. OK
-        S-->>A: 9. Success message, updated product list
-    end
-```
-
-#### Edit a medicine (administrator)
-Original: [`docs/diagrams/sequence-edit-product.png`](docs/diagrams/sequence-edit-product.png) – code: [`admin/edit-product.php`](admin/edit-product.php)
-
-```mermaid
-sequenceDiagram
-    actor A as Administrator
-    participant S as Website
-    participant DB as Database
-
-    A->>S: 1. Click Edit on a product
-    S->>DB: 2. Load the product
-    DB-->>S: 3. Product data
-    S-->>A: 4. Show the form filled with the current values
-    A->>S: 5. Change the fields (optionally a new image)
-    alt a new image is chosen
-        S->>S: 6a. Save it in assets/images/
-    else no new image
-        S->>DB: 6b. Keep the current image name
-    end
-    S->>DB: 7. Is the new name already used?
-    DB-->>S: 8. Result
-    alt name already used
-        S-->>A: 9a. Error message
-    else ok
-        S->>DB: 9b. UPDATE the product
-        S-->>A: 10. Back to the product list
-    end
-```
-
----
-
-## 10. Screenshots
+## 5. Screenshots
 
 | | |
 |---|---|
@@ -632,10 +167,8 @@ sequenceDiagram
 | **Admin: sign-up requests** ![Requests](docs/screenshots/admin-requests.jpg) | **Admin: pharmacists** ![Pharmacists](docs/screenshots/admin-pharmacists.jpg) |
 | **Admin: products** ![Products](docs/screenshots/admin-products.jpg) | **Admin: add / edit product** ![Add product](docs/screenshots/admin-add-product.jpg) |
 
-All screenshots are in [`docs/screenshots/`](docs/screenshots/).
-
 ---
 
-## 11. Author
+## 6. Author
 
 **Ilyes Ouarem** – [@lyersou](https://github.com/lyersou)
