@@ -20,7 +20,7 @@ jobs:
     container:
       image: semgrep/semgrep
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # PHP security rules (SQL injection, XSS, unsafe functions...) and secrets
       - run: semgrep scan --config p/php --config p/secrets --error --metrics=off
 
@@ -28,7 +28,7 @@ jobs:
     name: Secrets in git history (Gitleaks)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Gitleaks
@@ -40,7 +40,7 @@ jobs:
     name: Vulnerable dependencies (composer / npm audit)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
@@ -72,7 +72,7 @@ jobs:
       DB_HOST: 127.0.0.1
       DB_PORT: 3307
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
