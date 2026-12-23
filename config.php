@@ -188,31 +188,6 @@ if (!function_exists('h')) {
         ];
     }
 
-    // A browser that logged in to an account before gets a cookie signed with
-    // the account's stored password hash, which nobody else can forge. It lets
-    // the owner log in even while the account-wide limit (below) is reached
-    // by someone else's guesses. A new password makes old cookies useless.
-    function login_trust_value($type, $row)
-    {
-        return hash_hmac('sha256', 'trusted|' . $type . '|' . $row['username'], $row['password']);
-    }
-    function login_trusted($type, $row)
-    {
-        $name = 'trusted_' . $type;
-        return $row && isset($_COOKIE[$name]) && is_string($_COOKIE[$name])
-            && hash_equals(login_trust_value($type, $row), $_COOKIE[$name]);
-    }
-    function login_trust($type, $row)
-    {
-        setcookie('trusted_' . $type, login_trust_value($type, $row), [
-            'expires' => time() + 365 * 24 * 3600,
-            'path' => '/',
-            'httponly' => true,
-            'samesite' => 'Lax',
-            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
-        ]);
-    }
-
     // Log in an admin ($type 'admin') or a validated, active pharmacist ($type
     // 'pharmacien'). Returns the account's row, or null for any failure, so
     // the page shows one message whether the username exists or not.
@@ -240,16 +215,8 @@ if (!function_exists('h')) {
             $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
         }
 
-        // At most 50 failed logins per account in 15 minutes from all addresses
-        // together, so changing address (botnet, IPv6 range) does not give
-        // unlimited guesses. A browser the owner logged in from before is not
-        // held back by it, so other people's guesses cannot lock the owner out.
-        $accountKey = hash('sha256', 'acct|' . $type . '|' . $username);
-        if (attempts_count($conn, $accountKey) >= 50 && !login_trusted($type, $row)) {
-            $blocked = true;
-            return null;
-        }
-
+        // There is deliberately no limit per account across all addresses: such
+        // a limit also refuses the real owner, so anyone could lock them out.
         if (!$row) {
             // Same work as a real check, so the response time does not reveal
             // whether the username exists
@@ -266,15 +233,12 @@ if (!function_exists('h')) {
                 }
                 mysqli_stmt_execute($up);
             }
-            // Success: forget this username's failed attempts, and remember
-            // this browser for the account-wide limit
+            // Success: forget this username's failed attempts
             attempts_success($conn, $limits);
-            login_trust($type, $row);
             return $row;
         }
 
-        // Failure: already counted on the address keys by attempts_start()
-        attempts_record_failure($conn, [$accountKey => 50]);
+        // Failure: already counted by attempts_start()
         return null;
     }
 
