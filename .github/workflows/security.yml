@@ -91,7 +91,7 @@ jobs:
           mkdir -p zap-report && chmod 777 zap-report
           docker run --rm --network host -v "$PWD/zap-report:/zap/wrk" ghcr.io/zaproxy/zaproxy:stable \
             zap-baseline.py -t http://127.0.0.1:8000/ -r report.html -I
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: zap-report
