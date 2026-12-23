@@ -79,6 +79,8 @@ Launch WampServer and wait until its tray icon is **green**.
 2. Create a new database named **`pharmaa`**.
 3. Select it, open the **Import** tab, choose `database/pharmaa.sql`, then click **Import**.
 
+> Already have a database from an older copy of the project? Run `database/upgrade.sql` in its **SQL** tab (or import `pharmaa.sql` again) to bring it up to date.
+
 ### Step 4 – Check the database connection
 The connection is set at the top of [`config.php`](config.php). Change it if needed:
 
@@ -132,7 +134,7 @@ pharma-finder/
 ├── pharmacist/    Pharmacist area (sign-up, login, dashboard, profile)
 ├── admin/         Administration area
 ├── assets/        CSS, JavaScript and images (uploaded product images go in assets/images/)
-├── database/      pharmaa.sql (structure + sample data)
+├── database/      pharmaa.sql (structure + sample data), upgrade.sql (updates an older database)
 └── docs/          UML diagrams and screenshots
 ```
 
