@@ -9,6 +9,10 @@
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
+-- Foreign key checks are off while the tables are dropped and created again
+-- (in alphabetical order, not parents first), so importing this file into a
+-- database that already has the tables works
+SET FOREIGN_KEY_CHECKS = 0;
 SET time_zone = "+00:00";
 
 
@@ -273,6 +277,7 @@ ALTER TABLE `produit`
 ALTER TABLE `produit_dans_pharmacie`
   ADD CONSTRAINT `test4` FOREIGN KEY (`id`) REFERENCES `pharmacien` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `test5` FOREIGN KEY (`id_prod`) REFERENCES `produit` (`id_prod`) ON DELETE CASCADE ON UPDATE CASCADE;
+SET FOREIGN_KEY_CHECKS = 1;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
