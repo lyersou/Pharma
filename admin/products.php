@@ -6,7 +6,7 @@ $admin = current_admin($conn);
 
 // The form was larger than PHP accepts: say so instead of silently doing nothing
 if (post_too_large()) {
-  header("location: products.php?m=" . urlencode("Envoi trop volumineux : choisissez une image plus légère."));
+  flash("Envoi trop volumineux : choisissez une image plus légère.", 'warning'); header("location: products.php");
   exit;
 }
 
@@ -22,7 +22,7 @@ if (isset($_POST['Ajouter'])) {
   // Check every field before anything is saved
   $error = product_form_error($conn, $nom, $id_cat, $desc, $prix, $type);
   if ($error !== null) {
-    header("location: products.php?m=" . urlencode($error));
+    flash($error, 'warning'); header("location: products.php");
     exit;
   }
 
@@ -31,13 +31,13 @@ if (isset($_POST['Ajouter'])) {
   mysqli_stmt_execute($dup);
   mysqli_stmt_store_result($dup);
   if (mysqli_stmt_num_rows($dup) > 0) {
-    header("location: products.php?m=Nom produit déjà pris");
+    flash("Nom produit déjà pris", 'warning'); header("location: products.php");
     exit;
   }
 
   $image = save_uploaded_image(isset($_FILES['image']) ? $_FILES['image'] : []);
   if ($image === null) {
-    header("location: products.php?m=" . urlencode(image_upload_error($_FILES['image'] ?? [])));
+    flash(image_upload_error($_FILES['image'] ?? []), 'warning'); header("location: products.php");
     exit;
   }
 
@@ -51,10 +51,10 @@ if (isset($_POST['Ajouter'])) {
   if (!$saved) {
     // Do not leave the uploaded image behind
     @unlink(__DIR__ . '/../assets/images/' . $image);
-    header("location: products.php?m=" . urlencode("L'ajout du produit a échoué, veuillez réessayer."));
+    flash("L'ajout du produit a échoué, veuillez réessayer.", 'warning'); header("location: products.php");
     exit;
   }
-  header("location: products.php?ms=Nouveau produit ajouté avec succès");
+  flash("Nouveau produit ajouté avec succès", 'success'); header("location: products.php");
   exit;
 }
 
@@ -66,69 +66,7 @@ if (isset($_POST['Ajouter'])) {
   <div class="row">
     <?php include "./includes/sidebar.php"; ?>
 
-    <?php
-    if (isset($_GET['ms'])) {
-
-      $ms = get_string('ms');
-      echo '
-<div class="alert alert-success alert-dismissible fade show" role="alert">
-'.h($ms).'
-  <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
-    <span aria-hidden="true">&times;</span>
-  </button>
-</div>
-';
-    }
-
-    ?>
-    <?php
-    if (isset($_GET['m'])) {
-
-      $m = get_string('m');
-      echo '
-<div class="alert alert-warning alert-dismissible fade show" role="alert">
-'.h($m).'
-  <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
-    <span aria-hidden="true">&times;</span>
-  </button>
-</div>
-';
-    }
-
-    ?>
-
-<?php 
-if (isset($_GET['msg'])){
-
-  $msg=get_string('msg');
-  echo'
-  <div class="alert alert-danger alert-dismissible fade show" role="alert">
-  '.h($msg).'
-    <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
-      <span aria-hidden="true">&times;</span>
-    </button>
-  </div>
-  ';
-  
-  }
-
-?>
-
-    <?php
-    if (isset($_GET['pd'])) {
-
-      $pd = get_string('pd');
-      echo '
-<div class="alert alert-primary alert-dismissible fade show" role="alert">
-'.h($pd).'
-  <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
-    <span aria-hidden="true">&times;</span>
-  </button>
-</div>
-';
-    }
-
-    ?>
+    <?php echo flash_html(); ?>
     <div class="row">
       <div class="col-10">
         <h2>Produits</h2>

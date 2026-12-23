@@ -41,7 +41,7 @@ if (isset($_POST["Modifier"])) {
         $error = $tooMany ? 'Trop de tentatives. Réessayez dans 15 minutes.' : 'Votre mot de passe actuel est incorrect';
     }
     if ($error !== null) {
-        header("Location:index.php?msg=" . urlencode($error));
+        flash($error, 'danger'); header("Location: index.php");
         exit;
     }
 
@@ -60,7 +60,7 @@ if (isset($_POST["Modifier"])) {
         $saved = false; // e.g. the username was taken at the same moment
     }
     if (!$saved) {
-        header("Location:index.php?msg=" . urlencode("La modification a échoué (nom d'utilisateur déjà pris ?)"));
+        flash("La modification a échoué (nom d'utilisateur déjà pris ?)", 'danger'); header("Location: index.php");
         exit;
     }
     if ($pass !== '' && $id === (int) $admin['id_admin']) {
@@ -68,7 +68,7 @@ if (isset($_POST["Modifier"])) {
         session_regenerate_id(true);
         $_SESSION['pw_admin'] = password_fingerprint($hash);
     }
-    header("Location:index.php?msg=Modification Terminée");
+    flash("Modification Terminée", 'success'); header("Location: index.php");
     exit;
 }
 
@@ -81,14 +81,7 @@ include "./includes/navbar.php";
     <div class="row">
         <?php include "./includes/sidebar.php"; ?>
 
-        <?php if (isset($_GET['msg'])) : ?>
-            <div class="alert alert-primary alert-dismissible fade show" role="alert">
-                <?php echo h(get_string('msg')); ?>
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        <?php endif; ?>
+        <?php echo flash_html(); ?>
 
         <h2>Admin</h2>
         <div class="table-responsive">

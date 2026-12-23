@@ -10,22 +10,7 @@ $admin = current_admin($conn);
   <div class="row">
     
     <?php include "./includes/sidebar.php"; ?>
-    <?php 
-if (isset($_GET['msgg'])){
-
-$msgg=get_string('msgg');
-echo'
-<div class="alert alert-success alert-dismissible fade show" role="alert">
-'.h($msgg).'
-  <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
-    <span aria-hidden="true">&times;</span>
-  </button>
-</div>
-';
-
-}
-
-?>  
+    <?php echo flash_html(); ?>
       <div class="row">
       
       

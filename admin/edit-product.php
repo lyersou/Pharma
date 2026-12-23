@@ -11,12 +11,12 @@ mysqli_stmt_bind_param($stmt, "i", $id);
 mysqli_stmt_execute($stmt);
 mysqli_stmt_store_result($stmt);
 if (mysqli_stmt_num_rows($stmt) === 0) {
-  header("Location: products.php?msg=" . urlencode("Ce produit n'existe pas"));
+  flash("Ce produit n'existe pas", 'danger'); header("Location: products.php");
   exit;
 }
 // The form was larger than PHP accepts: say so instead of silently losing the changes
 if (post_too_large()) {
-  header("Location: products.php?msg=" . urlencode("Envoi trop volumineux : choisissez une image plus légère."));
+  flash("Envoi trop volumineux : choisissez une image plus légère.", 'danger'); header("Location: products.php");
   exit;
 }
 if (isset($_POST['Modifier'])) {
@@ -30,7 +30,7 @@ if (isset($_POST['Modifier'])) {
   // Check every field before anything is saved
   $error = product_form_error($conn, $nom, $id_cat, $desc, $prix, $type);
   if ($error !== null) {
-    header("Location: products.php?msg=" . urlencode($error));
+    flash($error, 'danger'); header("Location: products.php");
     exit;
   }
 
@@ -40,7 +40,7 @@ if (isset($_POST['Modifier'])) {
   mysqli_stmt_execute($duplicate);
   mysqli_stmt_store_result($duplicate);
   if (mysqli_stmt_num_rows($duplicate) > 0) {
-    header("Location: products.php?msg=Le nom du produit existe déjà.");
+    flash("Le nom du produit existe déjà.", 'danger'); header("Location: products.php");
     exit;
   }
 
@@ -49,7 +49,7 @@ if (isset($_POST['Modifier'])) {
     // A new image was uploaded
     $image = save_uploaded_image(isset($_FILES['image']) ? $_FILES['image'] : []);
     if ($image === null) {
-      header("Location: products.php?msg=" . urlencode(image_upload_error($_FILES['image'])));
+      flash(image_upload_error($_FILES['image']), 'danger'); header("Location: products.php");
       exit;
     }
   } else {
@@ -73,11 +73,11 @@ if (isset($_POST['Modifier'])) {
       // Do not leave the uploaded image behind
       @unlink(__DIR__ . '/../assets/images/' . $image);
     }
-    header("Location: products.php?msg=" . urlencode("La modification a échoué, veuillez réessayer."));
+    flash("La modification a échoué, veuillez réessayer.", 'danger'); header("Location: products.php");
     exit;
   }
 
-  header("Location: products.php?pd=Modification Terminée");
+  flash("Modification Terminée", 'success'); header("Location: products.php");
   exit;
 }
 

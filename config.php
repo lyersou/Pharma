@@ -325,6 +325,26 @@ if (!function_exists('h')) {
         return '<script> alert(' . json_encode($message, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . '); </script>';
     }
 
+    // One-time messages for the admin pages: a page sets one before redirecting
+    // and the next page shows it once. They are kept in the session, not in the
+    // URL, so nobody can make the admin pages show text of their own with a link.
+    // $type is a Bootstrap alert colour: success, warning, danger...
+    function flash($message, $type = 'danger')
+    {
+        $_SESSION['flash'][] = [$type, $message];
+    }
+    function flash_html()
+    {
+        $html = '';
+        foreach (isset($_SESSION['flash']) ? $_SESSION['flash'] : [] as $item) {
+            list($type, $message) = $item;
+            $html .= '<div class="alert alert-' . h($type) . ' alert-dismissible fade show" role="alert">' . h($message)
+                . '<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>';
+        }
+        unset($_SESSION['flash']);
+        return $html;
+    }
+
     // Rules for a new password. Returns an error message, or null when the
     // password is accepted. A long password that is not a common one or the
     // username cannot be found by slow guessing from many addresses, which the

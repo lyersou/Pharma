@@ -10,7 +10,7 @@ $admin = current_admin($conn);
             mysqli_stmt_bind_param($stmt, "i", $id);
             mysqli_stmt_execute($stmt);
 
-            header("Location:pharmacists.php?msgg=Le Pharmacien est validé");
+            flash("Le Pharmacien est validé", 'success'); header("Location: pharmacists.php");
             exit;
          } 
          if (isset($_POST['supprimer'])){
@@ -20,7 +20,7 @@ $admin = current_admin($conn);
           $stmt = mysqli_prepare($conn, "DELETE FROM pharmacien WHERE id = ? AND état = 'en attente'");
           mysqli_stmt_bind_param($stmt, "i", $id);
           mysqli_stmt_execute($stmt);
-          header("Location:requests.php?msg=Suppression terminée");
+          flash("Suppression terminée", 'success'); header("Location: requests.php");
           exit;
          }
         ?>
@@ -38,22 +38,7 @@ $admin = current_admin($conn);
 
   
     <?php include "./includes/sidebar.php"; ?>
-    <?php 
-if (isset($_GET['msg'])){
-
-  $msg=get_string('msg');
-  echo'
-  <div class="alert alert-danger alert-dismissible fade show" role="alert">
-  '.h($msg).'
-    <button type="button" class="close" data-dismiss="alert" aria-label="Close" name="alt">
-      <span aria-hidden="true">&times;</span>
-    </button>
-  </div>
-  ';
-  
-  }
-
-?> 
+    <?php echo flash_html(); ?>
       <div class="row">
       	<div class="col-10">
       		<h2>Demandes Pharmaciens</h2>
