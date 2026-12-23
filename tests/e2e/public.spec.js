@@ -7,6 +7,9 @@ test('home page loads and forbids framing', async ({ page }) => {
   expect(response.status()).toBe(200);
   expect(response.headers()['x-frame-options']).toBe('DENY');
   expect(response.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
+  expect(response.headers()['x-content-type-options']).toBe('nosniff');
+  expect(response.headers()['permissions-policy']).toContain('camera=()');
+  expect(response.headers()['x-powered-by']).toBeUndefined();
   await expect(page).toHaveTitle('Pharma Finder');
   await expect(page.locator('h1')).toContainText('Bienvenue chez Pharma Finder');
   await expectNoPhpErrors(page);
