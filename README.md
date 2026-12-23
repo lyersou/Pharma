@@ -14,7 +14,7 @@ The site's interface is in **French**. Code, file names and this documentation a
 
 1. [Features](#1-features)
 2. [Tech stack](#2-tech-stack)
-3. [Requirements (what you need to install)](#3-requirements-what-you-need-to-install)
+3. [Requirements](#3-requirements)
 4. [Installation and running](#4-installation-and-running)
 5. [How to use the site](#5-how-to-use-the-site)
 6. [Project structure](#6-project-structure)
@@ -65,10 +65,8 @@ The site's interface is in **French**. Code, file names and this documentation a
 | Layer | Technology | Role |
 |---|---|---|
 | Server environment | **WampServer** (Windows + Apache + MySQL + PHP) | Runs everything locally |
-| Web server | **Apache HTTP Server** | Serves the pages |
 | Back end | **PHP** (procedural, `mysqli`) | Page logic, sessions, database queries |
 | Database | **MySQL** + **phpMyAdmin** | Data storage and administration |
-| Front end | **HTML5**, **CSS3**, **JavaScript** | Pages, style, interactivity |
 | UI framework | **Bootstrap 4.6** (JavaScript), jQuery 3.7, Owl Carousel | Layout and components |
 | Maps | **Leaflet** + **OpenStreetMap** tiles (loaded from a CDN) | Pharmacy maps |
 | Modelling | **UML** | Use case, class and sequence diagrams |
@@ -77,16 +75,11 @@ There is no framework, no Composer and no npm: plain PHP files served by Apache.
 
 ---
 
-## 3. Requirements (what you need to install)
+## 3. Requirements
 
-| What | Why | Where to get it |
-|---|---|---|
-| **WampServer 3.x** (includes Apache, PHP 7.4/8.x, MySQL 8, phpMyAdmin) | Runs the site and the database | <https://www.wampserver.com> |
-| A web browser | To use the site | Chrome, Firefox, Edge… |
-| An internet connection | Leaflet, the map tiles and the fonts are loaded from the internet | — |
-| *(optional)* Git | To clone the repository | <https://git-scm.com> |
+**WampServer 3.x** (Apache, PHP 7.4 or 8.x, MySQL 8, phpMyAdmin): <https://www.wampserver.com>
 
-On Linux or macOS, use **XAMPP**, **MAMP** or **LAMP** instead of WampServer: any Apache + PHP + MySQL setup works.
+On Linux or macOS, use **XAMPP**, **MAMP** or **LAMP** instead: any Apache + PHP + MySQL setup works.
 
 ---
 
@@ -129,11 +122,8 @@ Change the value after `?:` on the line you need (or set the environment variabl
 
 | Setting | Default value | Change it if… |
 |---|---|---|
-| Host | `localhost` | MySQL runs on another computer |
 | Port | `3307` | Your MySQL runs on the usual port **3306** → use `3306` |
-| User | `root` | You use another MySQL user |
 | Password | *(empty)* | Your MySQL `root` has a password |
-| Database | `pharmaa` | You named the database differently |
 
 > WampServer often runs MariaDB on 3306 and MySQL on 3307. Click the WampServer icon → *MySQL* to see which port your MySQL uses.
 
@@ -201,8 +191,6 @@ stateDiagram-v2
 2. **Requests** (menu *Demandes*): accept or refuse new pharmacists.
 3. **Pharmacists** (menu *Pharmaciens*): activate / deactivate pharmacists.
 4. **Products** (menu *Produits*): add a product (name, category, type, price, description, image), edit it, activate / deactivate it.
-
-> The menu labels are in French because the site's interface is in French.
 
 ---
 
