@@ -167,9 +167,9 @@ The sample data has 10 pharmacist accounts, `pharmacist01` to `pharmacist10`, al
 | Accents look broken (`Ã©`) | Import the SQL file with UTF-8 encoding |
 | Maps do not show, or the fonts look different | You are offline: the Leaflet maps, the map images (OpenStreetMap) and the fonts (Google Fonts) come from the internet. Everything else, Bootstrap and jQuery included, is in the project |
 | Uploaded product image does not show | Check that `assets/images/` is writable by Apache |
-| A pharmacist cannot log in | Their account was deactivated by the admin (`pharmacie_activé = 0`) – reactivate it in *Pharmaciens* |
+| A pharmacist cannot log in | Their sign-up is still pending – accept it in *Demandes* – or the admin deactivated the account – reactivate it in *Pharmaciens* |
 | A pharmacy does not appear on the maps | It must be **validated** by the admin (*Demandes*) **and** active |
-| *Internal Server Error* on every page | Apache does not allow the `.htaccess` file: in WampServer, *Apache* → *httpd.conf*, set `AllowOverride All` for the `www` folder (the default), or delete `.htaccess` |
+| *Internal Server Error* on every page | Apache does not allow the `.htaccess` file: in WampServer, *Apache* → *httpd.conf*, set `AllowOverride All` for the `www` folder (the default). Do not delete `.htaccess`: it stops visitors from downloading the database file and the `.git` folder |
 
 ---
 
@@ -192,7 +192,7 @@ stateDiagram-v2
     Validated --> Validated : Pharmacist updates products and profile
 ```
 1. Sign up with your personal information, pharmacy name, address and GPS position (longitude / latitude). The request starts as **pending** (`état = 'en attente'`).
-2. You can already log in and fill in your stock, but your pharmacy appears on the public maps only after the admin **validates** the request (`état = 'validé'`).
+2. Wait for the admin to **validate** the request (`état = 'validé'`): until then you cannot log in. After that, your pharmacy appears on the public maps.
 3. In your dashboard, pick the products you sell and enter their quantities.
 4. Use *Edit profile* to change your information at any time.
 
