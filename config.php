@@ -31,8 +31,7 @@ header_remove('X-Powered-By');
 // so connection errors are not printed and the existing catch blocks run
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 // Database settings. The values after ?: are the WampServer defaults; an
-// environment variable with the same name replaces each one (the automated
-// tests use this to reach their own MySQL).
+// environment variable with the same name replaces each one.
 $dbHost = getenv('DB_HOST') ?: 'localhost';
 $dbPort = (int) (getenv('DB_PORT') ?: 3307);
 $dbUser = getenv('DB_USER') ?: 'root';

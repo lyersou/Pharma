@@ -169,38 +169,7 @@ The sample data has 10 pharmacist accounts, `pharmacist01` to `pharmacist10`, al
 | Uploaded product image does not show | Check that `assets/images/` is writable by Apache |
 | A pharmacist cannot log in | Their account was deactivated by the admin (`pharmacie_activé = 0`) – reactivate it in *Pharmaciens* |
 | A pharmacy does not appear on the maps | It must be **validated** by the admin (*Demandes*) **and** active |
-
-### Tests and security checks
-
-Every push to GitHub runs these automatically (tab **Actions**). They start a fresh MySQL with the sample data of `pharmaa.sql`, so they never touch your own database.
-
-| Check | Tool | What it does | Where |
-|---|---|---|---|
-| PHP tests | PHPUnit (PHP's equivalent of Jest) | Tests the functions of `config.php`: password rules, escaping, search, form checks, login and its limits | `tests/Unit`, `tests/Database` |
-| Browser tests | Playwright | Opens the site in Chrome and clicks through it like a visitor, a pharmacist and the admin | `tests/e2e` |
-| Code scan | Semgrep | Looks for SQL injection, XSS and unsafe PHP in the code | `.github/workflows/security.yml` |
-| Secrets | Gitleaks | Looks for API keys and tokens committed in the git history | `.gitleaks.toml` |
-| Dependencies | composer audit, npm audit, Dependabot | Reports test tools with known vulnerabilities; Dependabot opens update pull requests | `.github/dependabot.yml` |
-| Running site | OWASP ZAP (baseline) | Visits the running site and reports missing security headers, cookie flags and leaks (report in the run's *Artifacts*) | `.github/workflows/security.yml` |
-
-**Run the browser tests on your computer** (WampServer started, [Node.js](https://nodejs.org) installed):
-
-```bash
-npm install
-npx playwright install chromium
-npx playwright test          # or: npx playwright test --ui
-```
-
-They use `http://localhost/pharma-finder/` and the demo accounts. They add a test pharmacist account (`pw_test_…`, pending) to your database on each run; delete them in *Demandes* when you want.
-
-**Run the PHP tests on your computer** (needs PHP and [Composer](https://getcomposer.org) in your PATH, for example WampServer's `php.exe`):
-
-```bash
-composer install
-vendor/bin/phpunit
-```
-
-> ⚠️ The PHP tests log in with the demo accounts and add login attempts. Run them on a copy of the database, or import `pharmaa.sql` again afterwards.
+| *Internal Server Error* on every page | Apache does not allow the `.htaccess` file: in WampServer, *Apache* → *httpd.conf*, set `AllowOverride All` for the `www` folder (the default), or delete `.htaccess` |
 
 ---
 
