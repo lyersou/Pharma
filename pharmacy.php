@@ -2,8 +2,10 @@
 include 'config.php';
 
 $id = isset($_GET["id"]) ? (int) $_GET["id"] : 0;
-$sql = "SELECT * FROM pharmacien WHERE id = $id AND pharmacie_activé='1' AND état='validé'";
-$result = mysqli_query($conn, $sql);
+$stmt1 = mysqli_prepare($conn, "SELECT * FROM pharmacien WHERE id = ? AND pharmacie_activé='1' AND état='validé'");
+mysqli_stmt_bind_param($stmt1, "i", $id);
+mysqli_stmt_execute($stmt1);
+$result = mysqli_stmt_get_result($stmt1);
 $phar = mysqli_fetch_assoc($result);
 if (!$phar) {
   header("Location: pharmacies.php");
@@ -143,8 +145,10 @@ $lon = $phar['longitude'];
                         }).addTo(map);
                         <?php
 
-                          $query = "SELECT * FROM pharmacien WHERE id = $id";
-                          $result = mysqli_query($conn, $query);
+                          $stmt2 = mysqli_prepare($conn, "SELECT * FROM pharmacien WHERE id = ?");
+                          mysqli_stmt_bind_param($stmt2, "i", $id);
+                          mysqli_stmt_execute($stmt2);
+                          $result = mysqli_stmt_get_result($stmt2);
                            // Loop through location data and create marker for each location
                              while ($row = mysqli_fetch_assoc($result)) {
                                 $id_phar = $row['id'];

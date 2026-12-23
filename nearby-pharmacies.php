@@ -4,8 +4,10 @@ include 'config.php';
 
 $id_prod = isset($_GET["id_prod"]) ? (int) $_GET["id_prod"] : 0; // Retrieve the id_prod from the previous page
 
-$sql = "SELECT * FROM produit WHERE id_prod = $id_prod AND produit_activé='1'";
-$results = mysqli_query($conn, $sql);
+$stmt1 = mysqli_prepare($conn, "SELECT * FROM produit WHERE id_prod = ? AND produit_activé='1'");
+mysqli_stmt_bind_param($stmt1, "i", $id_prod);
+mysqli_stmt_execute($stmt1);
+$results = mysqli_stmt_get_result($stmt1);
 $rows = mysqli_fetch_assoc($results);
 if (!$rows) {
   header("Location: products.php");

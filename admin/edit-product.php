@@ -98,8 +98,10 @@ include_once("./includes/navbar.php");
 
   <!-- Edit Product Modal start -->
   <?php
-  $query = "SELECT * FROM produit JOIN categorie ON produit.id_cat = categorie.id_cat WHERE id_prod = $id";
-  $result = mysqli_query($conn, $query);
+  $stmt1 = mysqli_prepare($conn, "SELECT * FROM produit JOIN categorie ON produit.id_cat = categorie.id_cat WHERE id_prod = ?");
+  mysqli_stmt_bind_param($stmt1, "i", $id);
+  mysqli_stmt_execute($stmt1);
+  $result = mysqli_stmt_get_result($stmt1);
   $row = mysqli_fetch_assoc($result);
   ?>
   <form action="" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
