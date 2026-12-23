@@ -36,8 +36,8 @@ if (isset($_POST["submit"])) {
     'username' => $username, 'nom' => $nom, 'prenom' => $prenom, 'adresse' => $address,
     'email' => $email, 'num_tel' => $num_tele, 'nomph' => $nomph, 'long' => $long, 'lati' => $lati,
   ], $id);
-  if ($error === null && $password !== '' && strlen($password) < 8) {
-    $error = 'Le mot de passe doit contenir au moins 8 caractères';
+  if ($error === null && $password !== '') {
+    $error = password_rule_error($password, $username);
   }
   if ($error === null && $password !== $confirmpassword) {
     $error = 'Le mot de passe ne correspond pas';

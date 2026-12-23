@@ -23,8 +23,8 @@ if (isset($_POST["Modifier"])) {
             $error = "Ce nom d'utilisateur est déjà pris";
         }
     }
-    if ($error === null && $pass !== '' && strlen($pass) < 8) {
-        $error = 'Le mot de passe doit contenir au moins 8 caractères';
+    if ($error === null && $pass !== '') {
+        $error = password_rule_error($pass, $nom);
     }
     // Changing a password or a username needs the logged-in admin's own
     // current password, so a session left open cannot be used to take over

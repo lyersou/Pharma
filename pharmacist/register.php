@@ -34,8 +34,8 @@ if (isset($_POST["submit"])){
     'username' => $username, 'nom' => $nom, 'prenom' => $prenom, 'adresse' => $address,
     'email' => $email, 'num_tel' => $num_tele, 'nomph' => $nomph, 'long' => $long, 'lati' => $lati,
   ]);
-  if ($error === null && strlen($password) < 8) {
-    $error = 'Le mot de passe doit contenir au moins 8 caractères';
+  if ($error === null) {
+    $error = password_rule_error($password, $username);
   }
   if ($error === null && $password !== $confirmpassword) {
     $error = 'Le mot de passe ne correspond pas';
@@ -162,7 +162,7 @@ if (isset($_POST["submit"])){
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Mot de passe</label>
-                    <input name="password" type="password" class="form-control"style="margin-left:11%;width:800px;" minlength="8" required>
+                    <input name="password" type="password" class="form-control"style="margin-left:11%;width:800px;" minlength="12" required>
                   </div>
                   <div class="col-md-12">
                     <label for="c_lname" class="text-black"style="margin-left:11%;width:800px;">Confirmer mot de passe</label>

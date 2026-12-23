@@ -312,6 +312,36 @@ if (!function_exists('h')) {
 
     // True when the text is valid UTF-8 that the database can store. The tables
     // use utf8mb3, which has no room for 4-byte characters such as emoji.
+    // Rules for a new password. Returns an error message, or null when the
+    // password is accepted. A long password that is not a common one or the
+    // username cannot be found by slow guessing from many addresses, which the
+    // per-address login limits alone do not stop. Existing passwords are not
+    // affected: this only runs when a password is chosen.
+    function password_rule_error($password, $username)
+    {
+        $length = function_exists('mb_strlen') ? mb_strlen($password, 'UTF-8') : (int) preg_match_all('/./us', $password);
+        if ($length < 12) {
+            return 'Le mot de passe doit contenir au moins 12 caractères';
+        }
+        $lower = strtolower($password);
+        $name = strtolower(trim($username));
+        if ($name !== '' && strpos($lower, $name) !== false) {
+            return "Le mot de passe ne doit pas contenir le nom d'utilisateur";
+        }
+        if (count(array_unique(str_split($password))) < 5) {
+            return 'Le mot de passe est trop simple (trop de caractères répétés)';
+        }
+        $common = ['123456789012', '12345678910', 'azertyuiop', 'qwertyuiop', 'motdepasse', 'password',
+            'pharmacie', 'pharmacien', 'pharmafinder', 'admin', 'algerie', 'bonjour', 'soleil', 'azerty', 'qwerty'];
+        foreach ($common as $word) {
+            // A common word with only digits and symbols around it is still easy to guess
+            if (strpos($lower, $word) !== false && preg_match('/[a-z]/', str_replace($word, '', $lower)) === 0) {
+                return 'Ce mot de passe est trop courant, choisissez-en un autre';
+            }
+        }
+        return null;
+    }
+
     function storable_text($text)
     {
         return preg_match('/^[\x{0}-\x{FFFF}]*$/u', (string) $text) === 1;
