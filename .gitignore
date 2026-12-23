@@ -1,0 +1,9 @@
+# Installed by composer install / npm install
+/vendor/
+/node_modules/
+
+# Test output
+/.phpunit.cache/
+/test-results/
+/playwright-report/
+/zap-report/
