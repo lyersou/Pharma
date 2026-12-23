@@ -4,12 +4,8 @@ include 'config.php';
 // Number of items per page
 $itemsPerPage = 9;
 
-// Determine the current page
-if (isset($_GET['page'])) {
-  $currentPage = max(1, (int) $_GET["page"]);
-} else {
-  $currentPage = 1;
-}
+// Determine the current page (a whole number, 1 when missing or not a number)
+$currentPage = max(1, (int) filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT));
 
 
 

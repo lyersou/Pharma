@@ -4,7 +4,7 @@ include 'config.php';
 
 
 
-$id = isset($_GET["id_prod"]) ? (int) $_GET["id_prod"] : 0;
+$id = (int) filter_input(INPUT_GET, 'id_prod', FILTER_VALIDATE_INT);
 
 
 
