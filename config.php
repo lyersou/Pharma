@@ -19,6 +19,14 @@ if(!isset($_SESSION))
 // logged-in admin into clicking a hidden button (clickjacking)
 header('X-Frame-Options: DENY');
 header("Content-Security-Policy: frame-ancestors 'none'");
+// The browser must not guess a different file type than the one sent
+header('X-Content-Type-Options: nosniff');
+// Do not send the full page address to other websites (maps, fonts)
+header('Referrer-Policy: strict-origin-when-cross-origin');
+// The site never uses the camera, microphone or location: refuse them
+header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+// Do not tell visitors which PHP version runs the site
+header_remove('X-Powered-By');
 // Make mysqli throw exceptions on every PHP version (default only from 8.1),
 // so connection errors are not printed and the existing catch blocks run
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
