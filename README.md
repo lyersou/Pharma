@@ -69,7 +69,7 @@ The site's interface is in **French**. Code, file names and this documentation a
 | Back end | **PHP** (procedural, `mysqli`) | Page logic, sessions, database queries |
 | Database | **MySQL** + **phpMyAdmin** | Data storage and administration |
 | Front end | **HTML5**, **CSS3**, **JavaScript** | Pages, style, interactivity |
-| UI framework | **Bootstrap 4**, jQuery, Owl Carousel | Layout and components |
+| UI framework | **Bootstrap 4.6** (JavaScript), jQuery 3.7, Owl Carousel | Layout and components |
 | Maps | **Leaflet** + **OpenStreetMap** tiles (loaded from a CDN) | Pharmacy maps |
 | Modelling | **UML** | Use case, class and sequence diagrams |
 
@@ -83,7 +83,7 @@ There is no framework, no Composer and no npm: plain PHP files served by Apache.
 |---|---|---|
 | **WampServer 3.x** (includes Apache, PHP 7.4/8.x, MySQL 8, phpMyAdmin) | Runs the site and the database | <https://www.wampserver.com> |
 | A web browser | To use the site | Chrome, Firefox, Edge… |
-| An internet connection | Bootstrap, Leaflet and map tiles are loaded from CDNs | — |
+| An internet connection | Leaflet, the map tiles and the fonts are loaded from the internet | — |
 | *(optional)* Git | To clone the repository | <https://git-scm.com> |
 
 On Linux or macOS, use **XAMPP**, **MAMP** or **LAMP** instead of WampServer: any Apache + PHP + MySQL setup works.
@@ -165,7 +165,7 @@ The sample data has 10 pharmacist accounts, `pharmacist01` to `pharmacist10`, al
 | *Connexion à la base de données impossible* | Wrong port in `config.php` (3307 vs 3306), or MySQL is not started |
 | `Unknown database 'pharmaa'` | Create the database and import `database/pharmaa.sql` (Step 3) |
 | Accents look broken (`Ã©`) | Import the SQL file with UTF-8 encoding |
-| Maps or styles do not show | You are offline: Bootstrap and Leaflet come from CDNs |
+| Maps do not show, or the fonts look different | You are offline: the Leaflet maps, the map images (OpenStreetMap) and the fonts (Google Fonts) come from the internet. Everything else, Bootstrap and jQuery included, is in the project |
 | Uploaded product image does not show | Check that `assets/images/` is writable by Apache |
 | A pharmacist cannot log in | Their account was deactivated by the admin (`pharmacie_activé = 0`) – reactivate it in *Pharmaciens* |
 | A pharmacy does not appear on the maps | It must be **validated** by the admin (*Demandes*) **and** active |
@@ -281,7 +281,7 @@ flowchart LR
     end
 
     DB[("MySQL<br/>database pharmaa")]
-    CDN["CDNs<br/>Bootstrap, Leaflet,<br/>OpenStreetMap tiles"]
+    CDN["CDNs<br/>Leaflet, Google Fonts,<br/>OpenStreetMap tiles"]
 
     V --> PUB
     P --> PH
