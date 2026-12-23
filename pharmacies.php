@@ -165,7 +165,7 @@ $result = mysqli_stmt_get_result($stmt1);
           <?php
           // Pagination links
           if ($currentPage > 1) {
-            echo '<a class="btn btn-outline-dark" href="pharmacies.php?page=' . ($currentPage - 1) . '">Précédent</a>';
+            echo '<a class="btn btn-outline-dark" href="pharmacies.php?page=' . h($currentPage - 1) . '">Précédent</a>';
           }
           for ($i = 1; $i <= $totalPages; $i++) {
             if ($i == $currentPage) {
@@ -175,7 +175,7 @@ $result = mysqli_stmt_get_result($stmt1);
             }
           }
           if ($currentPage < $totalPages) {
-            echo '<a class="btn btn-outline-dark" href="pharmacies.php?page=' . ($currentPage + 1) . '">Suivant</a>';
+            echo '<a class="btn btn-outline-dark" href="pharmacies.php?page=' . h($currentPage + 1) . '">Suivant</a>';
           }
           ?>
         </div>

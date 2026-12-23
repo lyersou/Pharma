@@ -115,7 +115,7 @@ if (!$produit) {
             <p><strong class="background-color h4"><?php echo h($produit['prix_prod']); ?> DZ</strong></p>
             
             
-            <p><a href="nearby-pharmacies.php?id_prod=<?php echo $id; ?>" class="buy-now btn btn-sm height-auto px-4 py-3 btn-primary">Trouver à proximité</a></p>
+            <p><a href="nearby-pharmacies.php?id_prod=<?php echo h($id); ?>" class="buy-now btn btn-sm height-auto px-4 py-3 btn-primary">Trouver à proximité</a></p>
 
 
             <div class="mt-5">
