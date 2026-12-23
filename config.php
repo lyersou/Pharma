@@ -22,8 +22,16 @@ header("Content-Security-Policy: frame-ancestors 'none'");
 // Make mysqli throw exceptions on every PHP version (default only from 8.1),
 // so connection errors are not printed and the existing catch blocks run
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+// Database settings. The values after ?: are the WampServer defaults; an
+// environment variable with the same name replaces each one (the automated
+// tests use this to reach their own MySQL).
+$dbHost = getenv('DB_HOST') ?: 'localhost';
+$dbPort = (int) (getenv('DB_PORT') ?: 3307);
+$dbUser = getenv('DB_USER') ?: 'root';
+$dbPass = getenv('DB_PASS') ?: '';
+$dbName = getenv('DB_NAME') ?: 'pharmaa';
 try {
-$conn = mysqli_connect($servername='localhost:3307', 'root', $password='',$db='pharmaa');
+    $conn = mysqli_connect($dbHost, $dbUser, $dbPass, $dbName, $dbPort);
 } catch (mysqli_sql_exception $e) {
     $conn = false; // PHP 8.1+ throws instead of returning false
 }

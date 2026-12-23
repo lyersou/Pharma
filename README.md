@@ -118,12 +118,19 @@ This creates the 6 tables and fills them with sample data (categories, products,
 The connection is set in [`config.php`](config.php):
 
 ```php
-$conn = mysqli_connect($servername='localhost:3307', 'root', $password='', $db='pharmaa');
+$dbHost = getenv('DB_HOST') ?: 'localhost';
+$dbPort = (int) (getenv('DB_PORT') ?: 3307);
+$dbUser = getenv('DB_USER') ?: 'root';
+$dbPass = getenv('DB_PASS') ?: '';
+$dbName = getenv('DB_NAME') ?: 'pharmaa';
 ```
+
+Change the value after `?:` on the line you need (or set the environment variable of the same name).
 
 | Setting | Default value | Change it if… |
 |---|---|---|
-| Host / port | `localhost:3307` | Your MySQL runs on the usual port **3306** → use `localhost` or `localhost:3306` |
+| Host | `localhost` | MySQL runs on another computer |
+| Port | `3307` | Your MySQL runs on the usual port **3306** → use `3306` |
 | User | `root` | You use another MySQL user |
 | Password | *(empty)* | Your MySQL `root` has a password |
 | Database | `pharmaa` | You named the database differently |
@@ -155,7 +162,7 @@ The sample data has 10 pharmacist accounts, `pharmacist01` to `pharmacist10`, al
 
 | Problem | Fix |
 |---|---|
-| `mysqli_connect(): (HY000/2002)` or *connection refused* | Wrong port in `config.php` (3307 vs 3306), or MySQL is not started |
+| *Connexion à la base de données impossible* | Wrong port in `config.php` (3307 vs 3306), or MySQL is not started |
 | `Unknown database 'pharmaa'` | Create the database and import `database/pharmaa.sql` (Step 3) |
 | Accents look broken (`Ã©`) | Import the SQL file with UTF-8 encoding |
 | Maps or styles do not show | You are offline: Bootstrap and Leaflet come from CDNs |
