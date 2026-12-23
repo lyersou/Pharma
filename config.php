@@ -130,19 +130,30 @@ if (!function_exists('h')) {
     // each one sees itself and the ones before it. Returns true when blocked.
     function attempts_start($conn, $limits)
     {
-        $window = time() - 900;
         // Forget attempts older than 15 minutes, so the table does not grow
         // forever (for example with one new username per request)
-        login_attempts_query($conn, "DELETE FROM login_attempts WHERE first_attempt <= ?", "i", $window);
+        login_attempts_query($conn, "DELETE FROM login_attempts WHERE first_attempt <= ?", "i", time() - 900);
+        // Already over a limit: refuse without counting, so a blocked client
+        // cannot keep adding rows or raising the other counters
+        foreach ($limits as $key => $limit) {
+            if (attempts_count($conn, $key) >= $limit) {
+                return true;
+            }
+        }
         attempts_record_failure($conn, $limits);
         foreach ($limits as $key => $limit) {
-            $stmt = login_attempts_query($conn, "SELECT attempts FROM login_attempts WHERE attempt_key = ? AND first_attempt > ?", "si", $key, $window);
-            $attempt = $stmt ? mysqli_fetch_assoc(mysqli_stmt_get_result($stmt)) : null;
-            if ($attempt && $attempt['attempts'] > $limit) {
+            if (attempts_count($conn, $key) > $limit) {
                 return true;
             }
         }
         return false;
+    }
+    // Attempts counted for one key in the last 15 minutes
+    function attempts_count($conn, $key)
+    {
+        $stmt = login_attempts_query($conn, "SELECT attempts FROM login_attempts WHERE attempt_key = ? AND first_attempt > ?", "si", $key, time() - 900);
+        $attempt = $stmt ? mysqli_fetch_assoc(mysqli_stmt_get_result($stmt)) : null;
+        return $attempt ? (int) $attempt['attempts'] : 0;
     }
     // A successful attempt does not count: forget the failures of the first
     // (per-account) key and take back the attempt counted on the others.
