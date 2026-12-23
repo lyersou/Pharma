@@ -1,8 +1,15 @@
 # Apache settings for the whole site (WampServer reads this file).
 
+# No folder listing when a folder has no index page
+Options -Indexes
+
+# Hidden files and folders (.git with the whole history, .htaccess...) do not
+# exist for visitors
+RedirectMatch 404 "/\.[^/]*(/|$)"
+
 # Nobody may download the database files (database/pharmaa.sql holds every
-# account) or log files from the website
-<FilesMatch "\.(sql|log)$">
+# account) or log files from the website, whatever the case of the extension
+<FilesMatch "(?i)\.(sql|log)$">
     Require all denied
 </FilesMatch>
 
