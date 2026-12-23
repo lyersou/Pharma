@@ -356,6 +356,11 @@ if (!function_exists('h')) {
         if ($length < 12) {
             return 'Le mot de passe doit contenir au moins 12 caractères';
         }
+        // password_hash() only uses the first 72 bytes: anything after them
+        // would be ignored, so a longer password is refused
+        if (strlen($password) > 72) {
+            return 'Le mot de passe est trop long (72 caractères maximum, moins avec des accents)';
+        }
         $lower = strtolower($password);
         $name = strtolower(trim($username));
         if ($name !== '' && strpos($lower, $name) !== false) {
