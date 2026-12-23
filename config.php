@@ -310,8 +310,6 @@ if (!function_exists('h')) {
         return '<script> alert(' . json_encode($message, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . '); </script>';
     }
 
-    // True when the text is valid UTF-8 that the database can store. The tables
-    // use utf8mb3, which has no room for 4-byte characters such as emoji.
     // Rules for a new password. Returns an error message, or null when the
     // password is accepted. A long password that is not a common one or the
     // username cannot be found by slow guessing from many addresses, which the
@@ -342,6 +340,8 @@ if (!function_exists('h')) {
         return null;
     }
 
+    // True when the text is valid UTF-8 that the database can store. The tables
+    // use utf8mb3, which has no room for 4-byte characters such as emoji.
     function storable_text($text)
     {
         return preg_match('/^[\x{0}-\x{FFFF}]*$/u', (string) $text) === 1;
