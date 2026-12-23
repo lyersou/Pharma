@@ -118,16 +118,16 @@ CREATE TABLE IF NOT EXISTS `pharmacien` (
 --
 
 INSERT INTO `pharmacien` (`id`, `username`, `password`, `nom`, `prenom`, `adresse`, `email`, `num_tel`, `pharmacie_activé`, `nom_pharmacie`, `longitude`, `latitude`, `état`) VALUES
-(1, 'pharmacist01', 'Pharma#Demo2023', 'lalaoui', 'belil', '3QHF+C7M, Rte de Bir Snab, Bordj Bou Arreridj 34000', 'pharmacist01@example.com', '0000000001', 1, 'Pharmacie Belil', '4.773167324762697', '36.07860758591724', 'validé'),
-(16, 'pharmacist02', 'Pharma#Demo2023', 'diae', 'ben salem', '3QMJ+8J2, Rte de Bir Snab, Bordj Bou Arreridj 34000', 'pharmacist02@example.com', '0000000002', 0, 'Pharmacie Diae Bensalem', '4.781164079205015', '36.08493054462716', 'validé'),
-(17, 'pharmacist03', 'Pharma#Demo2023', 'belhattab', 'l', '3PGQ+F5P, Bordj Bou Arreridj', 'pharmacist03@example.com', '0000000003', 1, 'Pharmacie BELHATTAB .L', '4.738551380253556', '36.077480825428495', 'validé'),
-(20, 'pharmacist04', 'Pharma#Demo2023', 'Bma', 'medical', '3QJ7+QFR, Bordj Bou Arreridj', 'pharmacist04@example.com', '0000000004', 0, 'Bma medical', '4.763826279233429', '36.082849608335216', 'validé'),
-(21, 'pharmacist05', 'Pharma#Demo2023', 'Zitouni', 'Hamza', '10 Rue Mebarkia Smail, Coucha', 'pharmacist05@example.com', '0000000005', 1, 'Pharmacie Zitouni Hamza', '4.762143044530179', '36.08101697405405', 'validé'),
-(22, 'pharmacist06', 'Pharma#Demo2023', 'LAMMARI', 'Omar', 'Rue Beldjoudi Mokhtar, Bordj Bou Arreridj', 'pharmacist06@example.com', '0000000006', 1, 'Pharmacie LAMMARI Omar', '4.772099404909903', '36.06755860937846', 'validé'),
-(25, 'pharmacist07', 'Pharma#Demo2023', 'Test', 'Pharmacist 7', 'rue fa sup 19', 'pharmacist07@example.com', '0000000007', 1, 'Pharmacie Test 7', '4.743167324762697', '36.07760758591724', 'en attente'),
-(31, 'pharmacist08', 'Pharma#Demo2023', 'Test', 'Pharmacist 8', 'rue fa sup 19', 'pharmacist08@example.com', '0000000008', 1, 'Pharmacie Test 8', '4.331167324762697', '36.09260758591724', 'en attente'),
-(32, 'pharmacist09', 'Pharma#Demo2023', 'Test', 'Pharmacist 9', 'rue fa 24', 'pharmacist09@example.com', '0000000009', 1, 'Pharmacie Test 9', '4.319167324762697', '36.09960758591724', 'en attente'),
-(33, 'pharmacist10', 'Pharma#Demo2023', 'Test', 'Pharmacist 10', 'TT', 'pharmacist10@example.com', '0000000010', 1, 'Pharmacie Test 10', '55', '44', 'en attente');
+(1, 'pharmacist01', 'Pharma#Demo2023', 'Amrani', 'Nadia', '12 Rue des Lilas, Ville Démo', 'pharmacist01@example.com', '0000000001', 1, 'Pharmacie des Lilas', '4.7500', '36.0700', 'validé'),
+(16, 'pharmacist02', 'Pharma#Demo2023', 'Haddad', 'Karim', '5 Boulevard du Centre, Ville Démo', 'pharmacist02@example.com', '0000000002', 0, 'Pharmacie du Centre', '4.7650', '36.0750', 'validé'),
+(17, 'pharmacist03', 'Pharma#Demo2023', 'Saidi', 'Lina', '8 Avenue de la Gare, Ville Démo', 'pharmacist03@example.com', '0000000003', 1, 'Pharmacie de la Gare', '4.7400', '36.0650', 'validé'),
+(20, 'pharmacist04', 'Pharma#Demo2023', 'Mansouri', 'Yacine', '21 Rue des Oliviers, Ville Démo', 'pharmacist04@example.com', '0000000004', 0, 'Pharmacie des Oliviers', '4.7700', '36.0800', 'validé'),
+(21, 'pharmacist05', 'Pharma#Demo2023', 'Brahimi', 'Amina', '3 Place du Marché, Ville Démo', 'pharmacist05@example.com', '0000000005', 1, 'Pharmacie du Marché', '4.7600', '36.0850', 'validé'),
+(22, 'pharmacist06', 'Pharma#Demo2023', 'Kaci', 'Rayan', '17 Rue des Jasmins, Ville Démo', 'pharmacist06@example.com', '0000000006', 1, 'Pharmacie des Jasmins', '4.7750', '36.0600', 'validé'),
+(25, 'pharmacist07', 'Pharma#Demo2023', 'Ferhat', 'Sofia', '9 Rue de la Paix, Ville Démo', 'pharmacist07@example.com', '0000000007', 1, 'Pharmacie de la Paix', '4.7450', '36.0780', 'en attente'),
+(31, 'pharmacist08', 'Pharma#Demo2023', 'Toumi', 'Adel', '14 Rue des Roses, Ville Démo', 'pharmacist08@example.com', '0000000008', 1, 'Pharmacie des Roses', '4.7550', '36.0620', 'en attente'),
+(32, 'pharmacist09', 'Pharma#Demo2023', 'Djebbar', 'Ines', '30 Avenue des Palmiers, Ville Démo', 'pharmacist09@example.com', '0000000009', 1, 'Pharmacie des Palmiers', '4.7800', '36.0720', 'en attente'),
+(33, 'pharmacist10', 'Pharma#Demo2023', 'Larbi', 'Samir', '2 Rue des Cèdres, Ville Démo', 'pharmacist10@example.com', '0000000010', 1, 'Pharmacie des Cèdres', '4.7350', '36.0760', 'en attente');
 
 -- --------------------------------------------------------
 
