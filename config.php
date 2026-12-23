@@ -176,14 +176,14 @@ if (!function_exists('h')) {
     }
 
     // Login limits: 5 failures for one username from one address, 30 for one
-    // address whatever the username. The username is trimmed and lowercased,
-    // like the database compares it, so 'admin ' or 'ADMIN' cannot be used to
-    // get a fresh counter.
+    // address whatever the username. The username is trimmed (the database
+    // ignores trailing spaces) but keeps its case: the database tells 'Ali' and
+    // 'ali' apart, so they are separate accounts with separate counters.
     function login_limits($type, $username)
     {
         $ip = client_ip();
         return [
-            hash('sha256', 'user|' . $type . '|' . strtolower(trim($username)) . '|' . $ip) => 5,
+            hash('sha256', 'user|' . $type . '|' . trim($username) . '|' . $ip) => 5,
             hash('sha256', 'ip|' . $ip) => 30,
         ];
     }
@@ -244,7 +244,7 @@ if (!function_exists('h')) {
         // together, so changing address (botnet, IPv6 range) does not give
         // unlimited guesses. A browser the owner logged in from before is not
         // held back by it, so other people's guesses cannot lock the owner out.
-        $accountKey = hash('sha256', 'acct|' . $type . '|' . strtolower($username));
+        $accountKey = hash('sha256', 'acct|' . $type . '|' . $username);
         if (attempts_count($conn, $accountKey) >= 50 && !login_trusted($type, $row)) {
             $blocked = true;
             return null;
