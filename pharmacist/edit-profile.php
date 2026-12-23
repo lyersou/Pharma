@@ -111,13 +111,14 @@ if (isset($_POST["submit"])) {
                             <a href="../index.php"><img src="../assets/images/pharma1.png" alt="Image" width="60"></a>
                         </div>
                     </div>
-                    <div class="main-nav d-none d-lg-block">
+                    <div class="main-nav collapse d-lg-block">
             <nav class="site-navigation text-right text-md-center" >
-              <ul class="site-menu js-clone-nav d-none d-lg-block">
+              <ul class="site-menu js-clone-nav">
                 <li class="active"><a href="dashboard.php?id=<?php echo "$id"; ?>">Retour à votre espace</a></li>
               </ul>
             </nav>
           </div>
+                    <button type="button" class="site-nav-toggler d-lg-none ml-auto" data-toggle="collapse" data-target=".site-navbar .main-nav" aria-label="Menu" aria-expanded="false">&#9776;</button>
                     <div class="icons">
                         <a href="#" class="dropdown-toggle " data-toggle="dropdown"><?php echo h(strtoupper("$nom $prenom ")); ?></a>
                         <ul class="dropdown-menu">
@@ -126,8 +127,6 @@ if (isset($_POST["submit"])) {
                                 <li><form method="POST" action="logout.php" style="display:inline; margin:0"><?php echo csrf_field(); ?><button type="submit" style="background:none; border:none; padding:0; color:inherit; font:inherit; cursor:pointer">Se deconnecter</button></form></li>
                             </ul>
                         </ul>
-                        <a href="#" class="site-menu-toggle js-menu-toggle ml-3 d-inline-block d-lg-none"><span
-                                class="icon-menu"></span></a>
                     </div>
                 </div>
             </div>

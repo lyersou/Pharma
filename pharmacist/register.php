@@ -96,26 +96,26 @@ if (isset($_POST["submit"])){
           <a href="../index.php"><img src="../assets/images/pharma1.png" alt="Image" width="60"></a>
         </div>
       </div>
-      <div class="main-nav d-none d-lg-block">
+      <div class="main-nav collapse d-lg-block">
         <nav class="site-navigation text-right text-md-center" >
-          <ul class="site-menu js-clone-nav d-none d-lg-block">
+          <ul class="site-menu js-clone-nav">
             <li class="active"><a href="../index.php">Accueil</a></li>
             <li><a href="../products.php">Produits</a></li>
             <li><a href="../pharmacies.php">Pharmacies</a></li> 
           </ul>
         </nav>
       </div>
+      <button type="button" class="site-nav-toggler d-lg-none ml-auto" data-toggle="collapse" data-target=".site-navbar .main-nav" aria-label="Menu" aria-expanded="false">&#9776;</button>
       <div class="icons">
-        <div class="main-nav d-none d-lg-block">
+        <div class="main-nav collapse d-lg-block">
           <nav class="site-navigation text-right text-md-center" >
-            <ul class="site-menu js-clone-nav d-none d-lg-block">
+            <ul class="site-menu js-clone-nav">
               <li><a href="#" class="dropdown-toggle " data-toggle="dropdown">S'inscrire</a>
                 <ul class="dropdown-menu">
                   <ul class="dropdown">
                     <li><a href="register.php">Pharmacien</a></li>
                   </ul> 
                 </ul>
-                <a href="#" class="site-menu-toggle js-menu-toggle ml-3 d-inline-block d-lg-none"><span class="icon-menu"></span></a>
               </li>
               <li ><a href="#" class="dropdown-toggle " data-toggle="dropdown">Se connecter</a>
                 <ul class="dropdown-menu">
@@ -123,7 +123,6 @@ if (isset($_POST["submit"])){
                     <li><a href="login.php">Pharmacien</a></li>
                   </ul> 
                 </ul>
-                <a href="#" class="site-menu-toggle js-menu-toggle ml-3 d-inline-block d-lg-none"><span class="icon-menu"></span></a>
               </li>
             </ul>
           </nav>

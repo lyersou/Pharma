@@ -1053,3 +1053,28 @@ a {
 
 .custom-table td {
   color: #000; }
+
+/* Phone and tablet menu (screens under 992px): the menu links are hidden
+   behind the button and open below the logo when it is pressed */
+.site-nav-toggler {
+  background: none;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  color: #25262a;
+  font-size: 24px;
+  line-height: 1;
+  padding: 4px 10px;
+  cursor: pointer; }
+@media (max-width: 991.98px) {
+  .site-navbar .d-flex {
+    flex-wrap: wrap; }
+  .site-navbar .main-nav {
+    flex-basis: 100%;
+    order: 2; }
+  .site-navbar .icons {
+    flex-basis: 100%;
+    order: 3; }
+  .site-navbar .site-navigation {
+    text-align: left !important; }
+  .site-navbar .site-navigation .site-menu > li {
+    display: block; } }
