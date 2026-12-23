@@ -14,20 +14,20 @@ test('home page loads and forbids framing', async ({ page }) => {
 
 test('searching from the home page finds a product', async ({ page }) => {
   await page.goto('');
-  await page.locator('input[name="term"]').fill('doli');
+  await page.locator('input[name="term"]').fill('para');
   await page.locator('input[name="submit"]').click();
-  await expect(page).toHaveURL(/search\.php\?term=doli/);
-  await expect(page.locator('body')).toContainText('DOLIPRANE 1000 mg');
+  await expect(page).toHaveURL(/search\.php\?term=para/);
+  await expect(page.locator('body')).toContainText('PARACETAMOL 1000 mg');
   await expectNoPhpErrors(page);
 });
 
 test('search is not case-sensitive and % is a plain character', async ({ page }) => {
-  await page.goto('search.php?term=DOLI');
-  await expect(page.locator('body')).toContainText('DOLIPRANE 1000 mg');
+  await page.goto('search.php?term=PARA');
+  await expect(page.locator('body')).toContainText('PARACETAMOL 1000 mg');
 
   await page.goto('search.php?term=%25');
   await expect(page.locator('body')).toContainText('ARTHRODONT 1%');
-  await expect(page.locator('body')).not.toContainText('DOLIPRANE');
+  await expect(page.locator('body')).not.toContainText('PARACETAMOL');
 });
 
 test('a search with an emoji shows no result instead of crashing', async ({ page }) => {
@@ -52,12 +52,20 @@ test('search terms are escaped in the page (no XSS)', async ({ page }) => {
 
 test('product list and product page', async ({ page }) => {
   await page.goto('products.php');
-  await expect(page.locator('body')).toContainText('DOLIPRANE 1000 mg');
+  await expect(page.locator('body')).toContainText('PARACETAMOL 1000 mg');
   await expectNoPhpErrors(page);
 
-  await page.goto('product.php?id_prod=2');
-  await expect(page.locator('h2').filter({ hasText: 'DOLIPRANE 1000 mg' })).toBeVisible();
+  await page.goto('product.php?id_prod=3');
+  await expect(page.locator('h2').filter({ hasText: 'PARACETAMOL 1000 mg' })).toBeVisible();
   await expectNoPhpErrors(page);
+});
+
+test('a deactivated product is hidden from visitors', async ({ page }) => {
+  // DOLIPRANE (id 2) is deactivated in the sample data
+  await page.goto('search.php?term=doliprane');
+  await expect(page.locator('body')).not.toContainText('DOLIPRANE 1000 mg');
+  await page.goto('product.php?id_prod=2');
+  await expect(page).toHaveURL(/products\.php$/);
 });
 
 test('an unknown product goes back to the product list', async ({ page }) => {
@@ -66,8 +74,8 @@ test('an unknown product goes back to the product list', async ({ page }) => {
 });
 
 test('nearby pharmacies page for a product', async ({ page }) => {
-  await page.goto('nearby-pharmacies.php?id_prod=1');
-  await expect(page.locator('h3').first()).toContainText('DAFALGAN 1000 mg');
+  await page.goto('nearby-pharmacies.php?id_prod=3');
+  await expect(page.locator('h3').first()).toContainText('PARACETAMOL 1000 mg');
   await expectNoPhpErrors(page);
 });
 

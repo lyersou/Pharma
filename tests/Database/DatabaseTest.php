@@ -35,8 +35,14 @@ final class DatabaseTest extends TestCase
 
     public function testSearchIgnoresCase(): void
     {
-        $this->assertContains('DOLIPRANE 1000 mg', $this->names(search_products($this->conn, 'doli')));
-        $this->assertContains('DOLIPRANE 1000 mg', $this->names(search_products($this->conn, 'DoLi')));
+        $this->assertContains('PARACETAMOL 1000 mg', $this->names(search_products($this->conn, 'para')));
+        $this->assertContains('PARACETAMOL 1000 mg', $this->names(search_products($this->conn, 'PaRa')));
+    }
+
+    public function testSearchHidesDeactivatedProducts(): void
+    {
+        // DOLIPRANE is deactivated (produit_activé = 0) in the sample data
+        $this->assertSame([], $this->names(search_products($this->conn, 'doliprane')));
     }
 
     public function testSearchTreatsPercentAsAPlainCharacter(): void
