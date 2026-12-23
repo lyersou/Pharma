@@ -24,7 +24,10 @@ test('a validated pharmacist logs in and out', async ({ page }) => {
   await page.goto('pharmacist/login.php');
   await expect(page).toHaveURL(/pharmacist\/dashboard\.php$/);
 
-  await page.locator('form[action="logout.php"] button, form[action="logout.php"] input[type="submit"]').first().click();
+  // The logout button is in the menu under the pharmacist's name
+  await page.locator('a.dropdown-toggle').click();
+  await page.getByRole('button', { name: 'Se déconnecter' }).click();
+  await expect(page).toHaveURL(/index\.php$/);
   await page.goto('pharmacist/dashboard.php');
   await expect(page).toHaveURL(/pharmacist\/login\.php$/);
 });
