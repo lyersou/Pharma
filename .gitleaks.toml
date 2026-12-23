@@ -1,0 +1,5 @@
+# Gitleaks configuration: the default rules (API keys, tokens, private keys...)
+title = "pharma-finder"
+
+[extend]
+useDefault = true
